@@ -14,17 +14,46 @@ use App\Comment;
 use App\Rating;
 use App\Post;
 use App\User;
+use App\Favorite;
 
 use Carbon\Carbon;
 use Auth;
 use DB;
+use Illuminate\Support\Facades\Schema;
 
 class PagesController extends Controller
 {
-    public function properties()
+    private function applyPropertyFiltersAndSort($query, Request $request)
     {
-        $cities     = Property::select('city','city_slug')->distinct('city_slug')->get();
-        $properties = Property::latest()->with('rating')->withCount('comments')->paginate(12);
+        $query->when($request->purpose, function ($q, $purpose) {
+            return $q->where('purpose', $purpose);
+        })->when($request->type, function ($q, $type) {
+            return $q->where('type', $type);
+        })->when($request->featured, function ($q) {
+            return $q->where('featured', 1);
+        });
+
+        switch ($request->get('sort', 'newest')) {
+            case 'price_asc':
+                return $query->orderBy('price', 'asc');
+            case 'price_desc':
+                return $query->orderBy('price', 'desc');
+            case 'area_desc':
+                return $query->orderBy('area', 'desc');
+            case 'beds_desc':
+                return $query->orderBy('bedroom', 'desc');
+            default:
+                return $query->latest();
+        }
+    }
+
+    public function properties(Request $request)
+    {
+        $cities = Property::select('city','city_slug')->distinct('city_slug')->get();
+        $query  = Property::with('rating')->withCount('comments');
+        $properties = $this->applyPropertyFiltersAndSort($query, $request)
+                            ->paginate(12)
+                            ->appends($request->query());
 
         return view('pages.properties.property', compact('properties','cities'));
     }
@@ -281,14 +310,105 @@ class PagesController extends Controller
 
 
     // PROPERTY CITIES
-    public function propertyCities()
+    public function propertyCities(Request $request)
     {
-        $cities     = Property::select('city','city_slug')->distinct('city_slug')->get();
-        $properties = Property::latest()->with('rating')->withCount('comments')
-                        ->where('city_slug', request('cityslug'))
-                        ->paginate(12);
+        $cities = Property::select('city','city_slug')->distinct('city_slug')->get();
+        $query  = Property::with('rating')->withCount('comments')
+                        ->where('city_slug', request('cityslug'));
+        $properties = $this->applyPropertyFiltersAndSort($query, $request)
+                        ->paginate(12)
+                        ->appends($request->query());
 
         return view('pages.properties.property', compact('properties','cities'));
+    }
+
+    // TOGGLE SAVED / FAVORITE PROPERTY
+    public function toggleFavorite(Request $request, $id)
+    {
+        $property = Property::findOrFail($id);
+        $saved = false;
+        $sessionIds = session('saved_properties', []);
+
+        if (Auth::check() && Schema::hasTable('favorites')) {
+            $existing = Favorite::where('user_id', Auth::id())
+                                ->where('property_id', $property->id)
+                                ->first();
+            if ($existing) {
+                $existing->delete();
+                $sessionIds = array_values(array_diff($sessionIds, [$property->id]));
+                $saved = false;
+            } else {
+                Favorite::create([
+                    'user_id'     => Auth::id(),
+                    'property_id' => $property->id,
+                ]);
+                $saved = true;
+            }
+            session(['saved_properties' => $sessionIds]);
+            $dbIds = Favorite::where('user_id', Auth::id())->pluck('property_id')->toArray();
+            $count = count(array_unique(array_merge($dbIds, $sessionIds)));
+        } else {
+            if (in_array($property->id, $sessionIds)) {
+                $sessionIds = array_values(array_diff($sessionIds, [$property->id]));
+                $saved = false;
+            } else {
+                $sessionIds[] = $property->id;
+                $saved = true;
+            }
+            session(['saved_properties' => array_values(array_unique($sessionIds))]);
+            $count = count($sessionIds);
+        }
+
+        $message = $saved
+            ? 'Added "' . str_limit($property->title, 30) . '" to Saved Homes'
+            : 'Removed from Saved Homes';
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'saved'   => $saved,
+                'count'   => $count,
+                'message' => $message,
+            ]);
+        }
+
+        return back();
+    }
+
+    // SAVED HOMES PAGE
+    public function savedProperties()
+    {
+        $savedIds = session('saved_properties', []);
+        if (Auth::check() && Schema::hasTable('favorites')) {
+            $dbIds = Favorite::where('user_id', Auth::id())->pluck('property_id')->toArray();
+            $savedIds = array_values(array_unique(array_merge($dbIds, $savedIds)));
+        }
+
+        $properties = Property::whereIn('id', $savedIds)
+                        ->latest()
+                        ->with('rating')
+                        ->withCount('comments')
+                        ->get();
+
+        return view('pages.saved', compact('properties'));
+    }
+
+    // INTERACTIVE MAP EXPLORER
+    public function mapView(Request $request)
+    {
+        $cities = Property::select('city', 'city_slug')->distinct('city_slug')->get();
+        $query  = Property::with('user', 'rating')->withCount('comments');
+
+        $query->when($request->purpose, function ($q, $purpose) {
+            return $q->where('purpose', $purpose);
+        })->when($request->type, function ($q, $type) {
+            return $q->where('type', $type);
+        })->when($request->city, function ($q, $city) {
+            return $q->where('city_slug', $city);
+        });
+
+        $properties = $query->latest()->get();
+
+        return view('pages.map', compact('properties', 'cities'));
     }
 
 

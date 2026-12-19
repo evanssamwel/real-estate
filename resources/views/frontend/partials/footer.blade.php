@@ -48,6 +48,8 @@
                 <h5 class="ev-footer-heading">Explore</h5>
                 <ul class="ev-footer-menu">
                     <li><a href="{{ route('property') }}">All Properties</a></li>
+                    <li><a href="{{ route('map') }}">Interactive Map</a></li>
+                    <li><a href="{{ route('saved') }}">Saved Homes</a></li>
                     <li><a href="{{ route('agents') }}">Our Advisors</a></li>
                     <li><a href="{{ route('gallery') }}">Photo Gallery</a></li>
                     <li><a href="{{ route('blog') }}">Design Journal</a></li>

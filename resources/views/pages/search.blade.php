@@ -99,8 +99,25 @@
 
                 <div class="col s12 m8">
                     <div class="ev-search-results-bar">
-                        <h4>Search Results</h4>
-                        <span>{{ $properties->total() }} {{ $properties->total() == 1 ? 'residence' : 'residences' }} found</span>
+                        <div>
+                            <h4>Search Results</h4>
+                            <span>{{ $properties->total() }} {{ $properties->total() == 1 ? 'residence' : 'residences' }} found</span>
+                        </div>
+                        <form method="GET" action="{{ route('search') }}" class="ev-sort-form">
+                            @foreach(request()->except(['sort', 'page']) as $k => $v)
+                                @if(!is_array($v) && $v !== null && $v !== '')
+                                    <input type="hidden" name="{{ $k }}" value="{{ $v }}">
+                                @endif
+                            @endforeach
+                            <label for="ev-search-sort" class="ev-sort-label">Sort:</label>
+                            <select id="ev-search-sort" name="sort" class="browser-default ev-select ev-sort-select" onchange="this.form.submit()">
+                                <option value="newest" {{ request('sort', 'newest') == 'newest' ? 'selected' : '' }}>Newest First</option>
+                                <option value="price_asc" {{ request('sort') == 'price_asc' ? 'selected' : '' }}>Price: Low to High</option>
+                                <option value="price_desc" {{ request('sort') == 'price_desc' ? 'selected' : '' }}>Price: High to Low</option>
+                                <option value="area_desc" {{ request('sort') == 'area_desc' ? 'selected' : '' }}>Largest Area</option>
+                                <option value="beds_desc" {{ request('sort') == 'beds_desc' ? 'selected' : '' }}>Most Bedrooms</option>
+                            </select>
+                        </form>
                     </div>
 
                     <div class="row ev-grid-row">
@@ -109,6 +126,7 @@
                                 $propImg = (Storage::disk('public')->exists('property/'.$property->image) && $property->image)
                                     ? Storage::url('property/'.$property->image)
                                     : asset('frontend/images/real_estate.jpg');
+                                $isSaved = isset($savedPropertyIds) && in_array($property->id, $savedPropertyIds);
                             @endphp
                             <div class="col s12 m6 ev-grid-col">
                                 <article class="card ev-prop-card">
@@ -117,6 +135,12 @@
                                             <img src="{{ $propImg }}" alt="{{ $property->title }}" loading="lazy">
                                         </a>
                                         <span class="ev-badge ev-badge-{{ $property->purpose }}">For {{ ucfirst($property->purpose) }}</span>
+                                        <button type="button"
+                                                class="ev-fav-btn {{ $isSaved ? 'is-saved' : '' }}"
+                                                data-id="{{ $property->id }}"
+                                                title="{{ $isSaved ? 'Remove from Saved Homes' : 'Save to Wishlist' }}">
+                                            <i class="material-icons">{{ $isSaved ? 'favorite' : 'favorite_border' }}</i>
+                                        </button>
                                         <div class="ev-price-tag">
                                             &dollar;{{ number_format($property->price) }}@if($property->purpose == 'rent')<small>/mo</small>@endif
                                         </div>

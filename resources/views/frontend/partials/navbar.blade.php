@@ -17,6 +17,10 @@
                     <i class="material-icons">menu</i>
                 </a>
 
+                @php
+                    $savedCount = isset($savedPropertyIds) ? count($savedPropertyIds) : 0;
+                @endphp
+
                 <ul class="right hide-on-med-and-down ev-nav-links">
                     <li class="{{ Request::is('/') ? 'active' : '' }}">
                         <a href="{{ route('home') }}">Home</a>
@@ -24,6 +28,10 @@
 
                     <li class="{{ Request::is('property*') ? 'active' : '' }}">
                         <a href="{{ route('property') }}">Properties</a>
+                    </li>
+
+                    <li class="{{ Request::is('map') ? 'active' : '' }}">
+                        <a href="{{ route('map') }}">Map</a>
                     </li>
 
                     <li class="{{ Request::is('agents*') ? 'active' : '' }}">
@@ -40,6 +48,13 @@
 
                     <li class="{{ Request::is('contact') ? 'active' : '' }}">
                         <a href="{{ route('contact') }}">Contact</a>
+                    </li>
+
+                    <li class="{{ Request::is('saved') ? 'active' : '' }}">
+                        <a href="{{ route('saved') }}" class="ev-saved-nav-link" title="Saved Homes">
+                            <i class="material-icons">favorite_border</i>
+                            <span class="ev-saved-badge {{ $savedCount > 0 ? '' : 'is-empty' }}" id="ev-nav-saved-count">{{ $savedCount }}</span>
+                        </a>
                     </li>
 
                     @guest
@@ -75,6 +90,11 @@
                                 @endif
                             </li>
                             <li>
+                                <a href="{{ route('saved') }}">
+                                    <i class="material-icons">favorite</i>Saved Homes
+                                </a>
+                            </li>
+                            <li>
                                 <a class="dropdownitem" href="{{ route('logout') }}"
                                     onclick="event.preventDefault();
                                     document.getElementById('logout-form').submit();">
@@ -94,24 +114,14 @@
     </nav>
 
     <ul class="sidenav" id="mobile-demo">
-        <li class="{{ Request::is('/') ? 'active' : '' }}">
-            <a href="{{ route('home') }}">Home</a>
-        </li>
-        <li class="{{ Request::is('property*') ? 'active' : '' }}">
-            <a href="{{ route('property') }}">Properties</a>
-        </li>
-        <li class="{{ Request::is('agents*') ? 'active' : '' }}">
-            <a href="{{ route('agents') }}">Advisors</a>
-        </li>
-        <li class="{{ Request::is('gallery') ? 'active' : '' }}">
-            <a href="{{ route('gallery') }}">Gallery</a>
-        </li>
-        <li class="{{ Request::is('blog*') ? 'active' : '' }}">
-            <a href="{{ route('blog') }}">Journal</a>
-        </li>
-        <li class="{{ Request::is('contact') ? 'active' : '' }}">
-            <a href="{{ route('contact') }}">Contact</a>
-        </li>
+        <li class="{{ Request::is('/') ? 'active' : '' }}"><a href="{{ route('home') }}">Home</a></li>
+        <li class="{{ Request::is('property*') ? 'active' : '' }}"><a href="{{ route('property') }}">Properties</a></li>
+        <li class="{{ Request::is('map') ? 'active' : '' }}"><a href="{{ route('map') }}">Map Explorer</a></li>
+        <li class="{{ Request::is('saved') ? 'active' : '' }}"><a href="{{ route('saved') }}">Saved Homes ({{ $savedCount }})</a></li>
+        <li class="{{ Request::is('agents*') ? 'active' : '' }}"><a href="{{ route('agents') }}">Advisors</a></li>
+        <li class="{{ Request::is('gallery') ? 'active' : '' }}"><a href="{{ route('gallery') }}">Gallery</a></li>
+        <li class="{{ Request::is('blog*') ? 'active' : '' }}"><a href="{{ route('blog') }}">Journal</a></li>
+        <li class="{{ Request::is('contact') ? 'active' : '' }}"><a href="{{ route('contact') }}">Contact</a></li>
         <li><div class="divider"></div></li>
         @guest
             <li><a href="{{ route('login') }}">Sign In</a></li>

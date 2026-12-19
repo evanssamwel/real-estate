@@ -8,16 +8,54 @@
             <div class="ev-section-header">
                 <span class="ev-eyebrow">Curated Listings</span>
                 <h2 class="ev-heading">Explore Properties</h2>
-                <p class="ev-subheading">Filter by city or browse our full collection of homes and apartments.</p>
+                <p class="ev-subheading">Filter by city, type, or purpose—and sort to find your ideal residence.</p>
             </div>
 
             <div class="ev-city-pills">
-                <a href="{{ route('property') }}" class="ev-city-pill {{ Request::is('property') ? 'active' : '' }}">All Cities</a>
+                <a href="{{ route('property', request()->except('page')) }}" class="ev-city-pill {{ Request::is('property') ? 'active' : '' }}">All Cities</a>
                 @foreach($cities as $city)
-                    <a href="{{ route('property.city', $city->city_slug) }}" class="ev-city-pill {{ Request::is('property/city/'.$city->city_slug) ? 'active' : '' }}">
+                    <a href="{{ route('property.city', array_merge(['cityslug' => $city->city_slug], request()->except('page'))) }}" class="ev-city-pill {{ Request::is('property/city/'.$city->city_slug) ? 'active' : '' }}">
                         <i class="material-icons">place</i> {{ $city->city }}
                     </a>
                 @endforeach
+            </div>
+
+            <div class="ev-toolbar">
+                <div class="ev-toolbar-pills">
+                    <a href="{{ request()->fullUrlWithQuery(['purpose' => null, 'type' => null, 'featured' => null, 'page' => null]) }}"
+                       class="ev-chip {{ !request('purpose') && !request('type') && !request('featured') ? 'active' : '' }}">All ({{ $properties->total() }})</a>
+                    <a href="{{ request()->fullUrlWithQuery(['purpose' => 'sale', 'page' => null]) }}"
+                       class="ev-chip {{ request('purpose') == 'sale' ? 'active' : '' }}">For Sale</a>
+                    <a href="{{ request()->fullUrlWithQuery(['purpose' => 'rent', 'page' => null]) }}"
+                       class="ev-chip {{ request('purpose') == 'rent' ? 'active' : '' }}">For Rent</a>
+                    <a href="{{ request()->fullUrlWithQuery(['type' => request('type') == 'house' ? null : 'house', 'page' => null]) }}"
+                       class="ev-chip {{ request('type') == 'house' ? 'active' : '' }}">Houses &amp; Villas</a>
+                    <a href="{{ request()->fullUrlWithQuery(['type' => request('type') == 'apartment' ? null : 'apartment', 'page' => null]) }}"
+                       class="ev-chip {{ request('type') == 'apartment' ? 'active' : '' }}">Apartments</a>
+                    <a href="{{ request()->fullUrlWithQuery(['featured' => request('featured') ? null : 1, 'page' => null]) }}"
+                       class="ev-chip {{ request('featured') ? 'active' : '' }}"><i class="material-icons">star</i> Featured</a>
+                </div>
+
+                <div class="ev-toolbar-right">
+                    <form method="GET" action="{{ url()->current() }}" class="ev-sort-form">
+                        @foreach(request()->except(['sort', 'page']) as $k => $v)
+                            @if(!is_array($v) && $v !== null && $v !== '')
+                                <input type="hidden" name="{{ $k }}" value="{{ $v }}">
+                            @endif
+                        @endforeach
+                        <label for="ev-sort-select" class="ev-sort-label">Sort:</label>
+                        <select id="ev-sort-select" name="sort" class="browser-default ev-select ev-sort-select" onchange="this.form.submit()">
+                            <option value="newest" {{ request('sort', 'newest') == 'newest' ? 'selected' : '' }}>Newest First</option>
+                            <option value="price_asc" {{ request('sort') == 'price_asc' ? 'selected' : '' }}>Price: Low to High</option>
+                            <option value="price_desc" {{ request('sort') == 'price_desc' ? 'selected' : '' }}>Price: High to Low</option>
+                            <option value="area_desc" {{ request('sort') == 'area_desc' ? 'selected' : '' }}>Largest Area</option>
+                            <option value="beds_desc" {{ request('sort') == 'beds_desc' ? 'selected' : '' }}>Most Bedrooms</option>
+                        </select>
+                    </form>
+                    <a href="{{ route('map') }}" class="btn ev-btn-navy ev-map-jump-btn">
+                        <i class="material-icons left">map</i> Map View
+                    </a>
+                </div>
             </div>
 
             <div class="row ev-grid-row">
@@ -26,6 +64,7 @@
                         $propImg = (Storage::disk('public')->exists('property/'.$property->image) && $property->image)
                             ? Storage::url('property/'.$property->image)
                             : asset('frontend/images/real_estate.jpg');
+                        $isSaved = isset($savedPropertyIds) && in_array($property->id, $savedPropertyIds);
                     @endphp
                     <div class="col s12 m6 l4 ev-grid-col">
                         <article class="card ev-prop-card">
@@ -36,11 +75,13 @@
                                 <span class="ev-badge ev-badge-{{ $property->purpose }}">
                                     For {{ ucfirst($property->purpose) }}
                                 </span>
-                                @if($property->featured == 1)
-                                    <span class="ev-badge-featured" title="Featured Residence">
-                                        <i class="material-icons">star</i> Featured
-                                    </span>
-                                @endif
+                                <button type="button"
+                                        class="ev-fav-btn {{ $isSaved ? 'is-saved' : '' }}"
+                                        data-id="{{ $property->id }}"
+                                        title="{{ $isSaved ? 'Remove from Saved Homes' : 'Save to Wishlist' }}"
+                                        aria-label="Toggle favorite">
+                                    <i class="material-icons">{{ $isSaved ? 'favorite' : 'favorite_border' }}</i>
+                                </button>
                                 <div class="ev-price-tag">
                                     &dollar;{{ number_format($property->price) }}@if($property->purpose == 'rent')<small>/mo</small>@endif
                                 </div>
@@ -72,8 +113,13 @@
                         </article>
                     </div>
                 @empty
-                    <div class="col s12 center p-30">
-                        <p class="ev-subheading">No properties found in this location yet.</p>
+                    <div class="col s12">
+                        <div class="ev-detail-card center p-30">
+                            <i class="material-icons large grey-text">home_work</i>
+                            <h5>No properties match these filters</h5>
+                            <p class="grey-text">Try clearing one of your active filters to explore more homes.</p>
+                            <a href="{{ route('property') }}" class="btn ev-btn-gold m-t-15">Reset Filters</a>
+                        </div>
                     </div>
                 @endforelse
             </div>

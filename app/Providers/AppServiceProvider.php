@@ -12,6 +12,7 @@ use App\Tag;
 use App\Category;
 use App\Setting;
 use App\Message;
+use App\Favorite;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -59,6 +60,15 @@ class AppServiceProvider extends ServiceProvider
 
             view()->composer('pages.contact', function($view) {
                 $view->with('contactsettings', Setting::select('phone','email','address')->get());
+            });
+
+            view()->composer('*', function($view) {
+                $savedIds = session('saved_properties', []);
+                if (Auth::check() && Schema::hasTable('favorites')) {
+                    $dbIds = Favorite::where('user_id', Auth::id())->pluck('property_id')->toArray();
+                    $savedIds = array_values(array_unique(array_merge($dbIds, $savedIds)));
+                }
+                $view->with('savedPropertyIds', $savedIds);
             });
 
             view()->composer('pages.blog.sidebar', function($view) {

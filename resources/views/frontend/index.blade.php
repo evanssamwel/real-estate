@@ -2,6 +2,32 @@
 
 @section('content')
 
+    <!-- TRUST STATS BAR -->
+    @if(isset($stats))
+    <section class="ev-stats-strip">
+        <div class="container">
+            <div class="ev-stats-grid">
+                <div class="ev-stat-item">
+                    <strong>{{ $stats['properties'] }}+</strong>
+                    <span>Curated Residences</span>
+                </div>
+                <div class="ev-stat-item">
+                    <strong>{{ $stats['cities'] }}</strong>
+                    <span>Prime Destinations</span>
+                </div>
+                <div class="ev-stat-item">
+                    <strong>{{ $stats['advisors'] }}+</strong>
+                    <span>Verified Advisors</span>
+                </div>
+                <div class="ev-stat-item">
+                    <strong>4.9 / 5</strong>
+                    <span>Client Satisfaction</span>
+                </div>
+            </div>
+        </div>
+    </section>
+    @endif
+
     <!-- FEATURED PROPERTIES SECTION -->
     <section class="ev-section ev-bg-white">
         <div class="container">
@@ -17,6 +43,7 @@
                         $propImg = (Storage::disk('public')->exists('property/'.$property->image) && $property->image)
                             ? Storage::url('property/'.$property->image)
                             : asset('frontend/images/real_estate.jpg');
+                        $isSaved = isset($savedPropertyIds) && in_array($property->id, $savedPropertyIds);
                     @endphp
                     <div class="col s12 m6 l4 ev-grid-col">
                         <article class="card ev-prop-card">
@@ -27,11 +54,13 @@
                                 <span class="ev-badge ev-badge-{{ $property->purpose }}">
                                     For {{ ucfirst($property->purpose) }}
                                 </span>
-                                @if($property->featured == 1)
-                                    <span class="ev-badge-featured" title="Featured Residence">
-                                        <i class="material-icons">star</i> Featured
-                                    </span>
-                                @endif
+                                <button type="button"
+                                        class="ev-fav-btn {{ $isSaved ? 'is-saved' : '' }}"
+                                        data-id="{{ $property->id }}"
+                                        title="{{ $isSaved ? 'Remove from Saved Homes' : 'Save to Wishlist' }}"
+                                        aria-label="Toggle favorite">
+                                    <i class="material-icons">{{ $isSaved ? 'favorite' : 'favorite_border' }}</i>
+                                </button>
                                 <div class="ev-price-tag">
                                     &dollar;{{ number_format($property->price) }}@if($property->purpose == 'rent')<small>/mo</small>@endif
                                 </div>
@@ -74,17 +103,54 @@
                 @endforeach
             </div>
 
-            <div class="center m-t-30">
+            <div class="center m-t-30 ev-hero-actions">
                 <a href="{{ route('property') }}" class="btn-large ev-btn-navy waves-effect waves-light">
                     View All Properties
                     <i class="material-icons right">arrow_forward</i>
+                </a>
+                <a href="{{ route('map') }}" class="btn-large ev-btn-gold waves-effect waves-light">
+                    Explore Interactive Map
+                    <i class="material-icons right">map</i>
                 </a>
             </div>
         </div>
     </section>
 
-    <!-- SERVICE SECTION -->
+    <!-- EXPLORE BY CITY SHOWCASE -->
+    @if(isset($cityShowcase) && count($cityShowcase) > 0)
     <section class="ev-section ev-bg-soft">
+        <div class="container">
+            <div class="ev-section-header">
+                <span class="ev-eyebrow">Prime Neighborhoods</span>
+                <h2 class="ev-heading">Explore by Destination</h2>
+                <p class="ev-subheading">Browse curated homes in our most sought-after coastal and urban markets.</p>
+            </div>
+
+            <div class="row ev-grid-row">
+                @foreach($cityShowcase as $cityCard)
+                    @php
+                        $cImg = (Storage::disk('public')->exists('property/'.$cityCard['image']) && $cityCard['image'])
+                            ? Storage::url('property/'.$cityCard['image'])
+                            : asset('frontend/images/real_estate.jpg');
+                    @endphp
+                    <div class="col s12 m6 l3 ev-grid-col">
+                        <a href="{{ route('property.city', $cityCard['city_slug']) }}" class="ev-city-card">
+                            <img src="{{ $cImg }}" alt="{{ $cityCard['city'] }}" loading="lazy">
+                            <div class="ev-city-card-overlay"></div>
+                            <div class="ev-city-card-body">
+                                <h3>{{ $cityCard['city'] }}</h3>
+                                <span>{{ $cityCard['count'] }} {{ $cityCard['count'] == 1 ? 'Residence' : 'Residences' }} &rarr;</span>
+                            </div>
+                        </a>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+    @endif
+
+    <!-- SERVICE SECTION -->
+    <section class="ev-section ev-bg-white">
         <div class="container">
             <div class="ev-section-header">
                 <span class="ev-eyebrow">Full-Service Brokerage</span>

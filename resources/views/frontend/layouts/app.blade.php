@@ -23,7 +23,7 @@
 
     @yield('styles')
 
-    <link href="{{ asset('frontend/css/styles.css') }}?v=2" rel="stylesheet">
+    <link href="{{ asset('frontend/css/styles.css') }}?v=3" rel="stylesheet">
 </head>
 
     <body class="{{ Request::is('/') ? 'home-page' : 'inner-page' }}">
@@ -105,6 +105,55 @@
             });
 
             $('.tooltipped').tooltip();
+
+            // GLOBAL FAVORITE / WISHLIST TOGGLE
+            $(document).on('click', '.ev-fav-btn, .ev-fav-inline, .ev-detail-fav-btn', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                var btn = $(this);
+                var propId = btn.data('id');
+                if (!propId || btn.data('busy')) return;
+                btn.data('busy', true);
+
+                $.ajax({
+                    type: 'POST',
+                    url: '/property/' + propId + '/favorite',
+                    headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                    success: function(res) {
+                        var icon = res.saved ? 'favorite' : 'favorite_border';
+                        $('[data-id="' + propId + '"].ev-fav-btn, [data-id="' + propId + '"].ev-fav-inline, [data-id="' + propId + '"].ev-detail-fav-btn').each(function() {
+                            $(this).toggleClass('is-saved', !!res.saved);
+                            $(this).find('i.material-icons').text(icon);
+                            if ($(this).hasClass('ev-detail-fav-btn')) {
+                                $(this).find('.ev-fav-label').text(res.saved ? 'Saved' : 'Save');
+                            }
+                        });
+
+                        var badge = $('#ev-nav-saved-count');
+                        badge.text(res.count);
+                        badge.toggleClass('is-empty', res.count <= 0);
+
+                        if (!res.saved && btn.data('remove-card')) {
+                            btn.closest('.ev-saved-col').fadeOut(220, function() {
+                                $(this).remove();
+                                if ($('.ev-saved-col').length === 0) {
+                                    location.reload();
+                                }
+                            });
+                        }
+
+                        if (res.message) {
+                            M.toast({ html: res.message, classes: 'ev-toast' });
+                        }
+                    },
+                    error: function() {
+                        M.toast({ html: 'Could not update Saved Homes.', classes: 'red darken-3' });
+                    },
+                    complete: function() {
+                        btn.data('busy', false);
+                    }
+                });
+            });
         });
         </script>
 

@@ -47,6 +47,10 @@
 
 @section('content')
 
+    @php
+        $isSaved = isset($savedPropertyIds) && in_array($property->id, $savedPropertyIds);
+    @endphp
+
     <!-- SINGLE PROPERTY SECTION -->
     <section class="ev-section ev-bg-soft">
         <div class="container">
@@ -73,6 +77,20 @@
                         <span><i class="material-icons">hotel</i> {{ $property->bedroom }} Beds</span>
                         <span><i class="material-icons">hot_tub</i> {{ $property->bathroom }} Baths</span>
                         <span><i class="material-icons">straighten</i> {{ number_format($property->area) }} Sq Ft</span>
+                    </div>
+                    <div class="ev-detail-actions">
+                        <button type="button" class="ev-action-pill ev-detail-fav-btn {{ $isSaved ? 'is-saved' : '' }}" data-id="{{ $property->id }}">
+                            <i class="material-icons">{{ $isSaved ? 'favorite' : 'favorite_border' }}</i>
+                            <span class="ev-fav-label">{{ $isSaved ? 'Saved' : 'Save' }}</span>
+                        </button>
+                        <button type="button" class="ev-action-pill" id="ev-share-btn">
+                            <i class="material-icons">share</i>
+                            <span>Share</span>
+                        </button>
+                        <button type="button" class="ev-action-pill" onclick="window.print()">
+                            <i class="material-icons">print</i>
+                            <span>Print</span>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -121,6 +139,70 @@
                         </div>
                     @endif
 
+                    <!-- INTERACTIVE PAYMENT / LEASE ESTIMATOR -->
+                    <div class="ev-detail-card" id="ev-calculator-card">
+                        <div class="ev-detail-card-head ev-flex-between">
+                            <h5>
+                                <i class="material-icons left" style="color:var(--ev-gold-dark);font-size:20px;margin-right:8px;">calculate</i>
+                                {{ $property->purpose == 'rent' ? 'Monthly Lease Estimator' : 'Interactive Mortgage Calculator' }}
+                            </h5>
+                            <span class="ev-pill-muted">Live Estimate</span>
+                        </div>
+                        <div class="ev-detail-card-body">
+                            @if($property->purpose == 'rent')
+                                <div class="ev-calc-summary">
+                                    <div>
+                                        <span class="ev-calc-label">Estimated Monthly Total</span>
+                                        <div class="ev-calc-total" id="ev-rent-monthly">&dollar;{{ number_format($property->price + 185) }}<small>/mo</small></div>
+                                    </div>
+                                    <div class="ev-calc-breakdown-pills">
+                                        <span><strong>Base Rent:</strong> &dollar;{{ number_format($property->price) }}</span>
+                                        <span><strong>Est. Utilities:</strong> &dollar;185</span>
+                                        <span><strong>Security Deposit (1 mo):</strong> &dollar;{{ number_format($property->price) }}</span>
+                                        <span><strong>12-Month Lease Total:</strong> &dollar;{{ number_format($property->price * 12) }}</span>
+                                    </div>
+                                </div>
+                            @else
+                                <div class="ev-calc-summary">
+                                    <div>
+                                        <span class="ev-calc-label">Estimated Monthly Payment</span>
+                                        <div class="ev-calc-total" id="ev-mort-total">&dollar;0<small>/mo</small></div>
+                                    </div>
+                                    <div class="ev-calc-breakdown-pills">
+                                        <span><i class="ev-dot ev-dot-pi"></i> Principal &amp; Interest: <strong id="ev-mort-pi">$0</strong></span>
+                                        <span><i class="ev-dot ev-dot-tax"></i> Property Tax: <strong id="ev-mort-tax">$0</strong></span>
+                                        <span><i class="ev-dot ev-dot-ins"></i> Insurance: <strong id="ev-mort-ins">$0</strong></span>
+                                    </div>
+                                </div>
+
+                                <div class="ev-calc-bar">
+                                    <div class="ev-bar-pi" id="ev-bar-pi" style="width:76%;"></div>
+                                    <div class="ev-bar-tax" id="ev-bar-tax" style="width:18%;"></div>
+                                    <div class="ev-bar-ins" id="ev-bar-ins" style="width:6%;"></div>
+                                </div>
+
+                                <div class="row m-b-0 m-t-20">
+                                    <div class="col s12 m4">
+                                        <label class="ev-form-label">Down Payment (<span id="ev-dp-pct-label">20</span>% &middot; <span id="ev-dp-amt-label">$0</span>)</label>
+                                        <input type="range" id="ev-dp-range" min="5" max="60" step="1" value="20">
+                                    </div>
+                                    <div class="col s12 m4">
+                                        <label class="ev-form-label">Interest Rate (<span id="ev-rate-label">6.5</span>%)</label>
+                                        <input type="range" id="ev-rate-range" min="2.5" max="11" step="0.1" value="6.5">
+                                    </div>
+                                    <div class="col s12 m4">
+                                        <label class="ev-form-label">Loan Term</label>
+                                        <select id="ev-term-select" class="browser-default ev-select">
+                                            <option value="30" selected>30 Years Fixed</option>
+                                            <option value="20">20 Years Fixed</option>
+                                            <option value="15">15 Years Fixed</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+
                     @if(Storage::disk('public')->exists('property/'.$property->floor_plan) && $property->floor_plan)
                         <div class="ev-detail-card">
                             <div class="ev-detail-card-head">
@@ -133,8 +215,11 @@
                     @endif
 
                     <div class="ev-detail-card">
-                        <div class="ev-detail-card-head">
+                        <div class="ev-detail-card-head ev-flex-between">
                             <h5>Neighborhood Location</h5>
+                            <a href="{{ route('map', ['city' => $property->city_slug]) }}" class="ev-read-more">
+                                Open Full Map <i class="material-icons">open_in_new</i>
+                            </a>
                         </div>
                         <div id="map"></div>
                     </div>
@@ -266,23 +351,82 @@
                                     View Advisor Profile <i class="material-icons">arrow_forward</i>
                                 </a>
 
-                                <form class="agent-message-box ev-contact-form" action="" method="POST">
-                                    @csrf
-                                    <input type="hidden" name="agent_id" value="{{ $property->user->id }}">
-                                    <input type="hidden" name="user_id" value="{{ auth()->id() }}">
-                                    <input type="hidden" name="property_id" value="{{ $property->id }}">
+                                <div class="ev-sidebar-tabs">
+                                    <button type="button" class="ev-tab-btn active" data-tab="ev-tab-tour">
+                                        <i class="material-icons">event</i> Schedule Tour
+                                    </button>
+                                    <button type="button" class="ev-tab-btn" data-tab="ev-tab-message">
+                                        <i class="material-icons">mail_outline</i> Message
+                                    </button>
+                                </div>
 
-                                    <div class="box"><input type="text" name="name" placeholder="Your Name" required></div>
-                                    <div class="box"><input type="email" name="email" placeholder="Your Email" required></div>
-                                    <div class="box"><input type="tel" name="phone" placeholder="Your Phone" required></div>
-                                    <div class="box"><textarea name="message" rows="3" placeholder="I'm interested in scheduling a viewing..." required></textarea></div>
-                                    <div class="box m-t-10">
-                                        <button id="msgsubmitbtn" class="btn ev-btn-gold waves-effect waves-light w100" type="submit">
-                                            Request Information
-                                            <i class="material-icons right">send</i>
-                                        </button>
-                                    </div>
-                                </form>
+                                <!-- SCHEDULE A PRIVATE TOUR TAB -->
+                                <div class="ev-tab-pane active" id="ev-tab-tour">
+                                    <form class="ev-tour-form ev-contact-form" method="POST">
+                                        @csrf
+                                        <input type="hidden" name="agent_id" value="{{ $property->user->id }}">
+                                        <input type="hidden" name="user_id" value="{{ auth()->id() }}">
+                                        <input type="hidden" name="property_id" value="{{ $property->id }}">
+                                        <input type="hidden" name="tour_mode" id="ev-tour-mode-input" value="In-Person Tour">
+
+                                        <div class="ev-tour-mode-group">
+                                            <button type="button" class="ev-mode-pill active" data-mode="In-Person Tour">
+                                                <i class="material-icons">directions_walk</i> In-Person
+                                            </button>
+                                            <button type="button" class="ev-mode-pill" data-mode="Live Video Tour">
+                                                <i class="material-icons">videocam</i> Video Tour
+                                            </button>
+                                        </div>
+
+                                        <div class="row m-b-0">
+                                            <div class="col s6 p-l-0">
+                                                <label class="ev-form-label">Preferred Date</label>
+                                                <input type="date" id="ev-tour-date" min="{{ date('Y-m-d') }}" value="{{ date('Y-m-d', strtotime('+1 day')) }}" required>
+                                            </div>
+                                            <div class="col s6 p-r-0">
+                                                <label class="ev-form-label">Time Slot</label>
+                                                <select id="ev-tour-time" class="browser-default ev-select" style="height:40px;">
+                                                    <option value="Morning (10:00 AM)">10:00 AM</option>
+                                                    <option value="Midday (1:00 PM)" selected>1:00 PM</option>
+                                                    <option value="Afternoon (4:00 PM)">4:00 PM</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="box m-t-10"><input type="text" name="name" placeholder="Your Name" value="{{ auth()->check() ? auth()->user()->name : '' }}" required></div>
+                                        <div class="box"><input type="email" name="email" placeholder="Your Email" value="{{ auth()->check() ? auth()->user()->email : '' }}" required></div>
+                                        <div class="box"><input type="tel" name="phone" placeholder="Your Phone" required></div>
+                                        <input type="hidden" name="message" id="ev-tour-compiled-msg" value="">
+
+                                        <div class="box m-t-10">
+                                            <button id="toursubmitbtn" class="btn ev-btn-gold waves-effect waves-light w100" type="submit">
+                                                Request Private Tour
+                                                <i class="material-icons right">event_available</i>
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+
+                                <!-- DIRECT MESSAGE TAB -->
+                                <div class="ev-tab-pane" id="ev-tab-message">
+                                    <form class="agent-message-box ev-contact-form" action="" method="POST">
+                                        @csrf
+                                        <input type="hidden" name="agent_id" value="{{ $property->user->id }}">
+                                        <input type="hidden" name="user_id" value="{{ auth()->id() }}">
+                                        <input type="hidden" name="property_id" value="{{ $property->id }}">
+
+                                        <div class="box"><input type="text" name="name" placeholder="Your Name" value="{{ auth()->check() ? auth()->user()->name : '' }}" required></div>
+                                        <div class="box"><input type="email" name="email" placeholder="Your Email" value="{{ auth()->check() ? auth()->user()->email : '' }}" required></div>
+                                        <div class="box"><input type="tel" name="phone" placeholder="Your Phone" required></div>
+                                        <div class="box"><textarea name="message" rows="3" placeholder="I have a question about this property..." required></textarea></div>
+                                        <div class="box m-t-10">
+                                            <button id="msgsubmitbtn" class="btn ev-btn-navy waves-effect waves-light w100" type="submit">
+                                                Send Message
+                                                <i class="material-icons right">send</i>
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
                             @endif
                         </div>
                     </div>
@@ -348,6 +492,111 @@
                 }
             });
 
+            // SHARE LINK BUTTON
+            $('#ev-share-btn').on('click', function() {
+                var url = window.location.href;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(url).then(function() {
+                        M.toast({ html: 'Property link copied to clipboard!', classes: 'ev-toast' });
+                    });
+                } else {
+                    var temp = $('<input>');
+                    $('body').append(temp);
+                    temp.val(url).select();
+                    document.execCommand('copy');
+                    temp.remove();
+                    M.toast({ html: 'Property link copied!', classes: 'ev-toast' });
+                }
+            });
+
+            // SIDEBAR TABS (SCHEDULE TOUR vs MESSAGE)
+            $('.ev-tab-btn').on('click', function() {
+                var target = $(this).data('tab');
+                $('.ev-tab-btn').removeClass('active');
+                $(this).addClass('active');
+                $('.ev-tab-pane').removeClass('active');
+                $('#' + target).addClass('active');
+            });
+
+            $('.ev-mode-pill').on('click', function() {
+                $('.ev-mode-pill').removeClass('active');
+                $(this).addClass('active');
+                $('#ev-tour-mode-input').val($(this).data('mode'));
+            });
+
+            // INTERACTIVE MORTGAGE CALCULATOR
+            var homePrice = parseFloat(<?php echo json_encode((float) $property->price); ?>) || 0;
+            function updateMortgage() {
+                if (!$('#ev-dp-range').length) return;
+                var dpPct = parseFloat($('#ev-dp-range').val());
+                var rate = parseFloat($('#ev-rate-range').val());
+                var years = parseInt($('#ev-term-select').val(), 10);
+
+                var downPayment = homePrice * (dpPct / 100);
+                var principal = Math.max(0, homePrice - downPayment);
+                var monthlyRate = (rate / 100) / 12;
+                var numPayments = years * 12;
+
+                var pi = 0;
+                if (monthlyRate > 0) {
+                    pi = principal * (monthlyRate * Math.pow(1 + monthlyRate, numPayments)) / (Math.pow(1 + monthlyRate, numPayments) - 1);
+                } else {
+                    pi = principal / numPayments;
+                }
+
+                var tax = (homePrice * 0.011) / 12;
+                var ins = (homePrice * 0.0035) / 12;
+                var total = pi + tax + ins;
+
+                $('#ev-dp-pct-label').text(dpPct);
+                $('#ev-dp-amt-label').text('$' + Math.round(downPayment).toLocaleString());
+                $('#ev-rate-label').text(rate.toFixed(1));
+                $('#ev-mort-total').html('$' + Math.round(total).toLocaleString() + '<small>/mo</small>');
+                $('#ev-mort-pi').text('$' + Math.round(pi).toLocaleString());
+                $('#ev-mort-tax').text('$' + Math.round(tax).toLocaleString());
+                $('#ev-mort-ins').text('$' + Math.round(ins).toLocaleString());
+
+                if (total > 0) {
+                    $('#ev-bar-pi').css('width', ((pi / total) * 100).toFixed(1) + '%');
+                    $('#ev-bar-tax').css('width', ((tax / total) * 100).toFixed(1) + '%');
+                    $('#ev-bar-ins').css('width', ((ins / total) * 100).toFixed(1) + '%');
+                }
+            }
+            $('#ev-dp-range, #ev-rate-range, #ev-term-select').on('input change', updateMortgage);
+            updateMortgage();
+
+            // SCHEDULE TOUR SUBMISSION
+            $(document).on('submit', '.ev-tour-form', function(e) {
+                e.preventDefault();
+                var mode = $('#ev-tour-mode-input').val();
+                var date = $('#ev-tour-date').val();
+                var time = $('#ev-tour-time').val();
+                var propTitle = <?php echo json_encode($property->title); ?>;
+                $('#ev-tour-compiled-msg').val('[' + mode + ' Request] Property: ' + propTitle + ' | Preferred Date: ' + date + ' at ' + time);
+
+                var form = $(this);
+                var btn = $('#toursubmitbtn');
+                $.ajax({
+                    type: 'POST',
+                    url: "{{ route('property.message') }}",
+                    data: form.serialize(),
+                    dataType: 'json',
+                    beforeSend: function() {
+                        btn.addClass('disabled').html('Booking...<i class="material-icons right">hourglass_empty</i>');
+                    },
+                    success: function() {
+                        M.toast({ html: mode + ' requested for ' + date + ' (' + time + ')!', classes: 'green darken-3' });
+                        form[0].reset();
+                    },
+                    error: function(xhr) {
+                        M.toast({ html: xhr.statusText || 'Could not submit tour request', classes: 'red darken-3' });
+                    },
+                    complete: function() {
+                        btn.removeClass('disabled').html('Request Private Tour<i class="material-icons right">event_available</i>');
+                    }
+                });
+            });
+
             // RATING
             if ($("#rateYo").length) {
                 $("#rateYo").rateYo({
@@ -410,13 +659,13 @@
                     },
                     complete: function() {
                         $('form.agent-message-box')[0].reset();
-                        $(btn).removeClass('disabled').html('Request Information<i class="material-icons right">send</i>');
+                        $(btn).removeClass('disabled').html('Send Message<i class="material-icons right">send</i>');
                     },
                     dataType: 'json'
                 });
             });
 
-            // LEAFLET INTERACTIVE MAP (no API key required)
+            // LEAFLET INTERACTIVE MAP
             var lat = parseFloat(<?php echo json_encode($property->location_latitude); ?>) || 25.7617;
             var lng = parseFloat(<?php echo json_encode($property->location_longitude); ?>) || -80.1918;
             if (typeof L !== 'undefined' && document.getElementById('map')) {
