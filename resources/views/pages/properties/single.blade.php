@@ -49,6 +49,8 @@
 
     @php
         $isSaved = isset($savedPropertyIds) && in_array($property->id, $savedPropertyIds);
+        $isComparing = isset($comparePropertyIds) && in_array($property->id, $comparePropertyIds);
+        $ppsqft = $property->area > 0 ? round($property->price / $property->area, $property->purpose == 'rent' ? 2 : 0) : null;
     @endphp
 
     <!-- SINGLE PROPERTY SECTION -->
@@ -72,6 +74,9 @@
                 <div class="ev-detail-price-box">
                     <div class="ev-detail-price">
                         &dollar;{{ number_format($property->price) }}@if($property->purpose == 'rent')<small>/mo</small>@endif
+                        @if($ppsqft)
+                            <span class="ev-detail-ppsqft">&dollar;{{ number_format($ppsqft, $property->purpose == 'rent' ? 2 : 0) }} / sqft</span>
+                        @endif
                     </div>
                     <div class="ev-detail-specs">
                         <span><i class="material-icons">hotel</i> {{ $property->bedroom }} Beds</span>
@@ -82,6 +87,10 @@
                         <button type="button" class="ev-action-pill ev-detail-fav-btn {{ $isSaved ? 'is-saved' : '' }}" data-id="{{ $property->id }}">
                             <i class="material-icons">{{ $isSaved ? 'favorite' : 'favorite_border' }}</i>
                             <span class="ev-fav-label">{{ $isSaved ? 'Saved' : 'Save' }}</span>
+                        </button>
+                        <button type="button" class="ev-action-pill ev-detail-compare-btn {{ $isComparing ? 'is-comparing' : '' }}" data-id="{{ $property->id }}">
+                            <i class="material-icons">compare_arrows</i>
+                            <span class="ev-cmp-label">{{ $isComparing ? 'Comparing' : 'Compare' }}</span>
                         </button>
                         <button type="button" class="ev-action-pill" id="ev-share-btn">
                             <i class="material-icons">share</i>
@@ -471,6 +480,40 @@
                     @endif
                 </div>
             </div>
+
+            @if(isset($recentlyViewed) && count($recentlyViewed) > 0)
+                <div class="ev-recent-section">
+                    <div class="ev-recent-head">
+                        <div>
+                            <span class="ev-eyebrow" style="margin-bottom:4px;">Your Browsing History</span>
+                            <h3 class="ev-heading" style="font-size:1.65rem;margin:0;">Recently Viewed Residences</h3>
+                        </div>
+                        <a href="{{ route('compare') }}" class="ev-read-more">Compare Shortlist <i class="material-icons">compare_arrows</i></a>
+                    </div>
+                    <div class="row ev-grid-row">
+                        @foreach($recentlyViewed as $recent)
+                            @php
+                                $recImg = (Storage::disk('public')->exists('property/'.$recent->image) && $recent->image)
+                                    ? Storage::url('property/'.$recent->image)
+                                    : asset('frontend/images/real_estate.jpg');
+                            @endphp
+                            <div class="col s12 m6 l3 ev-grid-col">
+                                <a href="{{ route('property.show', $recent->slug) }}" class="ev-recent-card">
+                                    <div class="ev-recent-thumb">
+                                        <img src="{{ $recImg }}" alt="{{ $recent->title }}" loading="lazy">
+                                        <span class="ev-badge ev-badge-{{ $recent->purpose }}">{{ ucfirst($recent->purpose) }}</span>
+                                    </div>
+                                    <div class="ev-recent-body">
+                                        <div class="ev-recent-price">&dollar;{{ number_format($recent->price) }}{{ $recent->purpose == 'rent' ? '/mo' : '' }}</div>
+                                        <div class="ev-recent-title">{{ str_limit($recent->title, 34) }}</div>
+                                        <div class="ev-recent-meta">{{ $recent->city }} &middot; {{ $recent->bedroom }} bd &middot; {{ $recent->bathroom }} ba</div>
+                                    </div>
+                                </a>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
         </div>
     </section>
 

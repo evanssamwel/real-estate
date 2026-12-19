@@ -16,3 +16,10 @@ use Illuminate\Http\Request;
 Route::middleware('auth:api')->get('/user', function (Request $request) {
     return $request->user();
 });
+
+// Public Real Estate REST JSON API
+Route::get('/properties', 'Api\RealEstateApiController@properties');
+Route::get('/properties/{slug}', 'Api\RealEstateApiController@propertyShow');
+Route::get('/cities', 'Api\RealEstateApiController@cities');
+Route::get('/agents', 'Api\RealEstateApiController@agents');
+Route::get('/posts', 'Api\RealEstateApiController@posts');

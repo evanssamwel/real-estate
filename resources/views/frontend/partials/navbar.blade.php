@@ -34,12 +34,12 @@
                         <a href="{{ route('map') }}">Map</a>
                     </li>
 
-                    <li class="{{ Request::is('agents*') ? 'active' : '' }}">
-                        <a href="{{ route('agents') }}">Advisors</a>
+                    <li class="{{ Request::is('compare') ? 'active' : '' }}">
+                        <a href="{{ route('compare') }}">Compare</a>
                     </li>
 
-                    <li class="{{ Request::is('gallery') ? 'active' : '' }}">
-                        <a href="{{ route('gallery') }}">Gallery</a>
+                    <li class="{{ Request::is('agents*') ? 'active' : '' }}">
+                        <a href="{{ route('agents') }}">Advisors</a>
                     </li>
 
                     <li class="{{ Request::is('blog*') ? 'active' : '' }}">
@@ -54,6 +54,12 @@
                         <a href="{{ route('saved') }}" class="ev-saved-nav-link" title="Saved Homes">
                             <i class="material-icons">favorite_border</i>
                             <span class="ev-saved-badge {{ $savedCount > 0 ? '' : 'is-empty' }}" id="ev-nav-saved-count">{{ $savedCount }}</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#!" class="ev-saved-nav-link ev-theme-toggle" title="Switch Theme" aria-label="Toggle Dark Mode">
+                            <i class="material-icons">brightness_2</i>
                         </a>
                     </li>
 
@@ -95,6 +101,11 @@
                                 </a>
                             </li>
                             <li>
+                                <a href="{{ route('compare') }}">
+                                    <i class="material-icons">compare_arrows</i>Compare
+                                </a>
+                            </li>
+                            <li>
                                 <a class="dropdownitem" href="{{ route('logout') }}"
                                     onclick="event.preventDefault();
                                     document.getElementById('logout-form').submit();">
@@ -117,11 +128,13 @@
         <li class="{{ Request::is('/') ? 'active' : '' }}"><a href="{{ route('home') }}">Home</a></li>
         <li class="{{ Request::is('property*') ? 'active' : '' }}"><a href="{{ route('property') }}">Properties</a></li>
         <li class="{{ Request::is('map') ? 'active' : '' }}"><a href="{{ route('map') }}">Map Explorer</a></li>
+        <li class="{{ Request::is('compare') ? 'active' : '' }}"><a href="{{ route('compare') }}">Compare Homes</a></li>
         <li class="{{ Request::is('saved') ? 'active' : '' }}"><a href="{{ route('saved') }}">Saved Homes ({{ $savedCount }})</a></li>
         <li class="{{ Request::is('agents*') ? 'active' : '' }}"><a href="{{ route('agents') }}">Advisors</a></li>
         <li class="{{ Request::is('gallery') ? 'active' : '' }}"><a href="{{ route('gallery') }}">Gallery</a></li>
         <li class="{{ Request::is('blog*') ? 'active' : '' }}"><a href="{{ route('blog') }}">Journal</a></li>
         <li class="{{ Request::is('contact') ? 'active' : '' }}"><a href="{{ route('contact') }}">Contact</a></li>
+        <li><a href="#!" class="ev-theme-toggle"><i class="material-icons left">brightness_2</i>Toggle Dark Mode</a></li>
         <li><div class="divider"></div></li>
         @guest
             <li><a href="{{ route('login') }}">Sign In</a></li>

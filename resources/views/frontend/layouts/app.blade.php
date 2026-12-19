@@ -10,6 +10,17 @@
 
     <title>{{ config('app.name', 'EstateVista Real Estate') }}</title>
 
+    <!-- Prevent Dark Mode Flash -->
+    <script>
+        (function() {
+            try {
+                if (localStorage.getItem('ev-theme') === 'dark') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,7 +34,7 @@
 
     @yield('styles')
 
-    <link href="{{ asset('frontend/css/styles.css') }}?v=3" rel="stylesheet">
+    <link href="{{ asset('frontend/css/styles.css') }}?v=4" rel="stylesheet">
 </head>
 
     <body class="{{ Request::is('/') ? 'home-page' : 'inner-page' }}">
@@ -37,11 +48,33 @@
         @endif
 
         {{-- SEARCH BAR --}}
-        @include('frontend.partials.search')
+        @if(!Request::is('login') && !Request::is('register') && !Request::is('password/*'))
+            @include('frontend.partials.search')
+        @endif
 
         {{-- MAIN CONTENT --}}
         <div class="main">
             @yield('content')
+        </div>
+
+        {{-- FLOATING COMPARE DOCK --}}
+        @php
+            $compareCount = isset($comparePropertyIds) ? count($comparePropertyIds) : 0;
+        @endphp
+        <div class="ev-compare-dock {{ $compareCount > 0 && !Request::is('compare') ? 'is-visible' : '' }}" id="ev-compare-dock">
+            <div class="ev-compare-dock-inner">
+                <div class="ev-compare-dock-info">
+                    <i class="material-icons">compare_arrows</i>
+                    <span><strong id="ev-compare-dock-count">{{ $compareCount }}</strong> / 3 residences selected to compare</span>
+                </div>
+                <div class="ev-compare-dock-actions">
+                    <a href="{{ route('compare') }}" class="btn ev-btn-gold waves-effect waves-light">
+                        Compare Now
+                        <i class="material-icons right">arrow_forward</i>
+                    </a>
+                    <button type="button" class="btn-flat ev-dock-clear" id="ev-compare-clear-btn">Clear</button>
+                </div>
+            </div>
         </div>
 
         {{-- FOOTER --}}
@@ -106,6 +139,27 @@
 
             $('.tooltipped').tooltip();
 
+            // DARK MODE SWITCHER
+            function syncThemeIcons() {
+                var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                $('.ev-theme-toggle i.material-icons').text(isDark ? 'wb_sunny' : 'brightness_2');
+                $('.ev-theme-toggle').attr('title', isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode');
+            }
+            syncThemeIcons();
+
+            $(document).on('click', '.ev-theme-toggle', function(e) {
+                e.preventDefault();
+                var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                if (isDark) {
+                    document.documentElement.removeAttribute('data-theme');
+                    try { localStorage.setItem('ev-theme', 'light'); } catch (err) {}
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    try { localStorage.setItem('ev-theme', 'dark'); } catch (err) {}
+                }
+                syncThemeIcons();
+            });
+
             // GLOBAL FAVORITE / WISHLIST TOGGLE
             $(document).on('click', '.ev-fav-btn, .ev-fav-inline, .ev-detail-fav-btn', function(e) {
                 e.preventDefault();
@@ -151,6 +205,65 @@
                     },
                     complete: function() {
                         btn.data('busy', false);
+                    }
+                });
+            });
+
+            // GLOBAL PROPERTY COMPARISON TOGGLE
+            $(document).on('click', '.ev-compare-btn, .ev-detail-compare-btn', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                var btn = $(this);
+                var propId = btn.data('id');
+                if (!propId || btn.data('busy')) return;
+                btn.data('busy', true);
+
+                $.ajax({
+                    type: 'POST',
+                    url: '/property/' + propId + '/compare',
+                    headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                    success: function(res) {
+                        if (btn.data('reload')) {
+                            location.reload();
+                            return;
+                        }
+                        if (!res.max_reached) {
+                            $('[data-id="' + propId + '"].ev-compare-btn, [data-id="' + propId + '"].ev-detail-compare-btn').each(function() {
+                                $(this).toggleClass('is-comparing', !!res.comparing);
+                                if ($(this).hasClass('ev-detail-compare-btn')) {
+                                    $(this).find('.ev-cmp-label').text(res.comparing ? 'Comparing' : 'Compare');
+                                }
+                            });
+                        }
+
+                        $('#ev-compare-dock-count').text(res.count);
+                        $('#ev-compare-dock').toggleClass('is-visible', res.count > 0);
+
+                        if (res.message) {
+                            M.toast({ html: res.message, classes: res.max_reached ? 'amber darken-4' : 'ev-toast' });
+                        }
+                    },
+                    error: function() {
+                        M.toast({ html: 'Could not update comparison list.', classes: 'red darken-3' });
+                    },
+                    complete: function() {
+                        btn.data('busy', false);
+                    }
+                });
+            });
+
+            // CLEAR COMPARE DOCK
+            $('#ev-compare-clear-btn').on('click', function() {
+                $.ajax({
+                    type: 'POST',
+                    url: '/compare/clear',
+                    headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                    success: function() {
+                        $('.ev-compare-btn, .ev-detail-compare-btn').removeClass('is-comparing');
+                        $('.ev-detail-compare-btn .ev-cmp-label').text('Compare');
+                        $('#ev-compare-dock-count').text('0');
+                        $('#ev-compare-dock').removeClass('is-visible');
+                        M.toast({ html: 'Comparison list cleared', classes: 'ev-toast' });
                     }
                 });
             });

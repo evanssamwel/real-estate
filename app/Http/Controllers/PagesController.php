@@ -79,7 +79,21 @@ class PagesController extends Controller
 
         $cities = Property::select('city','city_slug')->distinct('city_slug')->get();
 
-        return view('pages.properties.single', compact('property','rating','relatedproperty','videoembed','cities'));
+        // Track Recently Viewed Properties in session (newest first, up to 5)
+        $recentIds = session('recently_viewed_properties', []);
+        $recentIds = array_values(array_diff($recentIds, [$property->id]));
+        array_unshift($recentIds, $property->id);
+        $recentIds = array_slice($recentIds, 0, 5);
+        session(['recently_viewed_properties' => $recentIds]);
+
+        $otherRecentIds = array_slice(array_values(array_diff($recentIds, [$property->id])), 0, 4);
+        $recentlyViewed = count($otherRecentIds) > 0
+            ? Property::whereIn('id', $otherRecentIds)->get()->sortBy(function ($item) use ($otherRecentIds) {
+                return array_search($item->id, $otherRecentIds);
+            })->values()
+            : collect();
+
+        return view('pages.properties.single', compact('property','rating','relatedproperty','videoembed','cities','recentlyViewed'));
     }
 
 
@@ -390,6 +404,75 @@ class PagesController extends Controller
                         ->get();
 
         return view('pages.saved', compact('properties'));
+    }
+
+    // TOGGLE PROPERTY COMPARISON (MAX 3)
+    public function toggleCompare(Request $request, $id)
+    {
+        $property = Property::findOrFail($id);
+        $compareIds = session('compare_properties', []);
+        $comparing = false;
+        $maxReached = false;
+
+        if (in_array($property->id, $compareIds)) {
+            $compareIds = array_values(array_diff($compareIds, [$property->id]));
+            $comparing = false;
+            $message = 'Removed from comparison';
+        } elseif (count($compareIds) >= 3) {
+            $maxReached = true;
+            $message = 'You can compare up to 3 residences at once.';
+        } else {
+            $compareIds[] = $property->id;
+            $comparing = true;
+            $message = 'Added "' . str_limit($property->title, 26) . '" to Compare (' . count($compareIds) . '/3)';
+        }
+
+        session(['compare_properties' => $compareIds]);
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'comparing'   => $comparing,
+                'count'       => count($compareIds),
+                'max_reached' => $maxReached,
+                'message'     => $message,
+            ]);
+        }
+
+        return back();
+    }
+
+    // CLEAR COMPARISON TRAY
+    public function clearCompare(Request $request)
+    {
+        session()->forget('compare_properties');
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json(['count' => 0, 'message' => 'Comparison list cleared']);
+        }
+
+        return redirect()->route('compare');
+    }
+
+    // SIDE-BY-SIDE COMPARE PAGE
+    public function compareProperties()
+    {
+        $compareIds = session('compare_properties', []);
+        $properties = count($compareIds) > 0
+            ? Property::with('features', 'rating', 'user')
+                ->withCount('comments')
+                ->whereIn('id', $compareIds)
+                ->get()
+                ->sortBy(function ($item) use ($compareIds) {
+                    return array_search($item->id, $compareIds);
+                })
+                ->values()
+            : collect();
+
+        $allFeatureNames = $properties->flatMap(function ($p) {
+            return $p->features->pluck('name');
+        })->unique()->sort()->values();
+
+        return view('pages.compare', compact('properties', 'allFeatureNames'));
     }
 
     // INTERACTIVE MAP EXPLORER

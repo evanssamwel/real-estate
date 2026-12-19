@@ -68,7 +68,9 @@ class AppServiceProvider extends ServiceProvider
                     $dbIds = Favorite::where('user_id', Auth::id())->pluck('property_id')->toArray();
                     $savedIds = array_values(array_unique(array_merge($dbIds, $savedIds)));
                 }
-                $view->with('savedPropertyIds', $savedIds);
+                $compareIds = session('compare_properties', []);
+                $view->with('savedPropertyIds', $savedIds)
+                     ->with('comparePropertyIds', $compareIds);
             });
 
             view()->composer('pages.blog.sidebar', function($view) {

@@ -9,7 +9,12 @@
 
 @section('content')
 
-    <div class="block-header"></div>
+    <div class="block-header">
+        <a href="{{route('admin.export.messages')}}" class="waves-effect waves-light btn bg-teal right m-b-15">
+            <i class="material-icons left">file_download</i>
+            <span>EXPORT CSV</span>
+        </a>
+    </div>
 
     <div class="row clearfix">
 

@@ -127,6 +127,8 @@
                                     ? Storage::url('property/'.$property->image)
                                     : asset('frontend/images/real_estate.jpg');
                                 $isSaved = isset($savedPropertyIds) && in_array($property->id, $savedPropertyIds);
+                                $isComparing = isset($comparePropertyIds) && in_array($property->id, $comparePropertyIds);
+                                $ppsqft = $property->area > 0 ? round($property->price / $property->area, $property->purpose == 'rent' ? 2 : 0) : null;
                             @endphp
                             <div class="col s12 m6 ev-grid-col">
                                 <article class="card ev-prop-card">
@@ -135,14 +137,25 @@
                                             <img src="{{ $propImg }}" alt="{{ $property->title }}" loading="lazy">
                                         </a>
                                         <span class="ev-badge ev-badge-{{ $property->purpose }}">For {{ ucfirst($property->purpose) }}</span>
-                                        <button type="button"
-                                                class="ev-fav-btn {{ $isSaved ? 'is-saved' : '' }}"
-                                                data-id="{{ $property->id }}"
-                                                title="{{ $isSaved ? 'Remove from Saved Homes' : 'Save to Wishlist' }}">
-                                            <i class="material-icons">{{ $isSaved ? 'favorite' : 'favorite_border' }}</i>
-                                        </button>
+                                        <div class="ev-card-float-actions">
+                                            <button type="button"
+                                                    class="ev-compare-btn {{ $isComparing ? 'is-comparing' : '' }}"
+                                                    data-id="{{ $property->id }}"
+                                                    title="{{ $isComparing ? 'Remove from Compare' : 'Compare Residence' }}">
+                                                <i class="material-icons">compare_arrows</i>
+                                            </button>
+                                            <button type="button"
+                                                    class="ev-fav-btn {{ $isSaved ? 'is-saved' : '' }}"
+                                                    data-id="{{ $property->id }}"
+                                                    title="{{ $isSaved ? 'Remove from Saved Homes' : 'Save to Wishlist' }}">
+                                                <i class="material-icons">{{ $isSaved ? 'favorite' : 'favorite_border' }}</i>
+                                            </button>
+                                        </div>
                                         <div class="ev-price-tag">
                                             &dollar;{{ number_format($property->price) }}@if($property->purpose == 'rent')<small>/mo</small>@endif
+                                            @if($ppsqft && $property->purpose == 'sale')
+                                                <span class="ev-ppsqft-chip">&dollar;{{ number_format($ppsqft) }}/sqft</span>
+                                            @endif
                                         </div>
                                     </div>
 

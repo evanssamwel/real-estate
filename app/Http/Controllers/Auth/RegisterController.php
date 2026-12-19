@@ -11,25 +11,27 @@ use Illuminate\Support\Facades\Auth;
 
 class RegisterController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | Register Controller
-    |--------------------------------------------------------------------------
-    |
-    | This controller handles the registration of new users as well as their
-    | validation and creation. By default this controller uses a trait to
-    | provide this functionality without requiring any additional code.
-    |
-    */
-
     use RegistersUsers;
 
     /**
-     * Where to redirect users after registration.
+     * Redirect newly registered users directly to their role dashboard.
      *
-     * @var string
+     * @return string
      */
-    protected $redirectTo = '/login';
+    protected function redirectTo()
+    {
+        if (Auth::check() && Auth::user()->role) {
+            if (Auth::user()->role->id == 1) {
+                return route('admin.dashboard');
+            }
+            if (Auth::user()->role->id == 2) {
+                return route('agent.dashboard');
+            }
+            return route('user.dashboard');
+        }
+
+        return route('home');
+    }
 
     /**
      * Create a new controller instance.
@@ -50,29 +52,36 @@ class RegisterController extends Controller
     protected function validator(array $data)
     {
         return Validator::make($data, [
-            'name'      => 'required|string|max:255',
-            'email'     => 'required|string|email|max:255|unique:users',
-            'password'  => 'required|string|min:6|confirmed',
+            'name'     => 'required|string|max:255',
+            'email'    => 'required|string|email|max:255|unique:users',
+            'password' => 'required|string|min:6|confirmed',
         ]);
     }
 
     /**
-     * Create a new user instance after a valid registration.
+     * Create a new user instance after a valid registration with a guaranteed unique username.
      *
      * @param  array  $data
      * @return \App\User
      */
     protected function create(array $data)
     {
-        $username   = strtok($data['name'], " "); 
-        $roleid     = isset($data['agent']) ? 2 : 3;
+        $base = str_slug(strtok(trim($data['name']), ' ')) ?: 'member';
+        $username = $base;
+        $counter = 2;
+        while (User::where('username', $username)->exists()) {
+            $username = $base . '-' . $counter;
+            $counter++;
+        }
+
+        $roleid = isset($data['agent']) ? 2 : 3;
 
         return User::create([
-            'name'      => $data['name'],
-            'email'     => $data['email'],
-            'password'  => Hash::make($data['password']),
-            'username'  => $username,
-            'role_id'   => $roleid
+            'name'     => $data['name'],
+            'email'    => $data['email'],
+            'password' => Hash::make($data['password']),
+            'username' => $username,
+            'role_id'  => $roleid,
         ]);
     }
 }

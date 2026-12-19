@@ -2,79 +2,75 @@
 
 @section('content')
 
-    <div class="row">
-        <div class="col s12 m6 offset-m3">
-            <div class="card">
-                <h4 class="center indigo-text uppercase p-t-30">{{ __('Register') }}</h4>
+    <section class="ev-section ev-bg-soft ev-auth-section">
+        <div class="container">
+            <div class="ev-auth-card">
+                <div class="ev-auth-visual" style="background-image:url('{{ Storage::disk('public')->exists('slider/hero-penthouse.jpg') ? Storage::url('slider/hero-penthouse.jpg') : asset('frontend/images/real_estate.jpg') }}');">
+                    <div class="ev-auth-visual-overlay"></div>
+                    <div class="ev-auth-visual-body">
+                        <span class="ev-hero-kicker">Join EstateVista</span>
+                        <h2>Create Your Account</h2>
+                        <p>Save favorite residences, rate homes, schedule private viewings, or list properties as a verified advisor.</p>
+                    </div>
+                </div>
 
-                <div class="p-20">
+                <div class="ev-auth-form-pane">
+                    <h3 class="ev-auth-title">Get Started</h3>
+                    <p class="ev-auth-subtitle">Fill out your details below to join in seconds.</p>
+
                     <form method="POST" action="{{ route('register') }}">
                         @csrf
 
-                        <div class="row">
-                            <div class="input-field col s12">
-                                <label for="name">{{ __('Name') }}</label>
-                                <input id="name" type="text" class="{{ $errors->has('name') ? 'is-invalid' : '' }}" name="name" value="{{ old('name') }}" required autofocus>
-
-                                @if ($errors->has('name'))
-                                    <span class="helper-text" data-error="wrong" data-success="right">
-                                        <strong>{{ $errors->first('name') }}</strong>
-                                    </span>
-                                @endif
-                            </div>
+                        <div class="ev-auth-field">
+                            <label for="name" class="ev-form-label">{{ __('Full Name') }}</label>
+                            <input id="name" type="text" class="ev-input ev-input-noicon {{ $errors->has('name') ? 'is-invalid' : '' }}" name="name" value="{{ old('name') }}" placeholder="Jane Doe" required autofocus>
+                            @if ($errors->has('name'))
+                                <span class="ev-field-error">{{ $errors->first('name') }}</span>
+                            @endif
                         </div>
 
-                        <div class="row">
-                            <div class="input-field col s12">
-                                <label for="email">{{ __('E-Mail Address') }}</label>
-                                <input id="email" type="email" class="{{ $errors->has('email') ? 'is-invalid' : '' }}" name="email" value="{{ old('email') }}" required>
-
-                                @if ($errors->has('email'))
-                                    <span class="helper-text" data-error="wrong" data-success="right">
-                                        <strong>{{ $errors->first('email') }}</strong>
-                                    </span>
-                                @endif
-                            </div>
+                        <div class="ev-auth-field">
+                            <label for="email" class="ev-form-label">{{ __('E-Mail Address') }}</label>
+                            <input id="email" type="email" class="ev-input ev-input-noicon {{ $errors->has('email') ? 'is-invalid' : '' }}" name="email" value="{{ old('email') }}" placeholder="jane@example.com" required>
+                            @if ($errors->has('email'))
+                                <span class="ev-field-error">{{ $errors->first('email') }}</span>
+                            @endif
                         </div>
-                        
-                        <div class="row">
-                            <div class="input-field col s12">
-                                <label for="password">{{ __('Password') }}</label>
-                                <input id="password" type="password" class="{{ $errors->has('password') ? 'is-invalid' : '' }}" name="password" required>
-                                
+
+                        <div class="row m-b-0">
+                            <div class="col s12 m6 p-l-0 ev-auth-field">
+                                <label for="password" class="ev-form-label">{{ __('Password') }}</label>
+                                <input id="password" type="password" class="ev-input ev-input-noicon {{ $errors->has('password') ? 'is-invalid' : '' }}" name="password" placeholder="Min. 6 characters" required>
                                 @if ($errors->has('password'))
-                                <span class="helper-text" data-error="wrong" data-success="right">
-                                    <strong>{{ $errors->first('password') }}</strong>
-                                    </span>
-                                    @endif
+                                    <span class="ev-field-error">{{ $errors->first('password') }}</span>
+                                @endif
+                            </div>
+
+                            <div class="col s12 m6 p-r-0 ev-auth-field">
+                                <label for="password-confirm" class="ev-form-label">{{ __('Confirm Password') }}</label>
+                                <input id="password-confirm" type="password" class="ev-input ev-input-noicon" name="password_confirmation" placeholder="Repeat password" required>
                             </div>
                         </div>
-                        
-                        <div class="row">
-                            <div class="input-field col s12">
-                                <label for="password-confirm">{{ __('Confirm Password') }}</label>
-                                <input id="password-confirm" type="password" name="password_confirmation" required>
-                            </div>
-                        </div>
-                        
-                        <p>
+
+                        <div class="ev-auth-meta-row">
                             <label>
-                                <input type="checkbox" name="agent" class="filled-in" />
-                                <span>{{ __('Registration as Agent') }}</span>
+                                <input type="checkbox" name="agent" class="filled-in" {{ old('agent') ? 'checked' : '' }} />
+                                <span>Register as a Property Advisor / Agent</span>
                             </label>
-                        </p>
-                        
-                        <div class="row">
-                            <div class="input-field col s12">
-                                <button type="submit" class="waves-effect waves-light btn indigo">
-                                    {{ __('Register') }}
-                                </button>
-                            </div>
                         </div>
+
+                        <button type="submit" class="btn-large ev-btn-gold waves-effect waves-light w100">
+                            {{ __('Create Account') }}
+                            <i class="material-icons right">person_add</i>
+                        </button>
                     </form>
+
+                    <div class="ev-auth-footer">
+                        Already have an account? <a href="{{ route('login') }}" class="ev-auth-link">Sign in</a>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-</div>
+    </section>
+
 @endsection

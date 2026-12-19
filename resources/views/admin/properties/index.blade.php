@@ -16,6 +16,10 @@
             <i class="material-icons left">add</i>
             <span>CREATE </span>
         </a>
+        <a href="{{route('admin.export.properties')}}" class="waves-effect waves-light btn bg-teal right m-b-15 m-r-10">
+            <i class="material-icons left">file_download</i>
+            <span>EXPORT CSV</span>
+        </a>
     </div>
 
     <div class="row clearfix">
