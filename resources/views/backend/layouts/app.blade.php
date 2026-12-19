@@ -8,12 +8,23 @@
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>Real Estate - @yield('title')</title>
+    <title>EstateVista Admin - @yield('title')</title>
+
+    <!-- Prevent Dark Mode Flash -->
+    <script>
+        (function() {
+            try {
+                if (localStorage.getItem('ev-theme') === 'dark') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
 
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css?family=Roboto:400,700&subset=latin,cyrillic-ext" rel="stylesheet" type="text/css">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" type="text/css">
-    <link href="https://cdn.bootcss.com/toastr.js/latest/css/toastr.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet">
 
     <!-- Bootstrap Core Css -->
     <link href="{{ asset('backend/plugins/bootstrap/css/bootstrap.css') }}" rel="stylesheet">
@@ -29,7 +40,7 @@
 
     <!-- Custom Css -->
     <link href="{{ asset('backend/css/style.css') }}" rel="stylesheet">
-    <link href="{{ asset('backend/css/main.css') }}" rel="stylesheet">
+    <link href="{{ asset('backend/css/main.css') }}?v=2" rel="stylesheet">
 
     <!-- AdminBSB Themes -->
     <link href="{{ asset('backend/css/themes/theme-indigo.css') }}" rel="stylesheet" />
@@ -110,18 +121,41 @@
 
         <script src="https://unpkg.com/sweetalert2@7.19.3/dist/sweetalert2.all.js"></script>
 
-        <script src="http://cdn.bootcss.com/toastr.js/latest/js/toastr.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
         {!! Toastr::message() !!}
 
         <script>
             @if ($errors->any())
                 @foreach ($errors->all() as $error)
                     toastr.error('{{ $error }}','Error',{
-                        closeButtor: true,
-                        progressBar: true 
+                        closeButton: true,
+                        progressBar: true
                     });
                 @endforeach
             @endif
+
+            // ADMIN DARK MODE TOGGLE (SYNCED WITH FRONTEND)
+            $(function() {
+                function syncAdminThemeIcon() {
+                    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                    $('.ev-theme-toggle i.material-icons').text(isDark ? 'wb_sunny' : 'brightness_2');
+                    $('.ev-theme-toggle').attr('title', isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode');
+                }
+                syncAdminThemeIcon();
+
+                $(document).on('click', '.ev-theme-toggle', function(e) {
+                    e.preventDefault();
+                    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                    if (isDark) {
+                        document.documentElement.removeAttribute('data-theme');
+                        try { localStorage.setItem('ev-theme', 'light'); } catch (err) {}
+                    } else {
+                        document.documentElement.setAttribute('data-theme', 'dark');
+                        try { localStorage.setItem('ev-theme', 'dark'); } catch (err) {}
+                    }
+                    syncAdminThemeIcon();
+                });
+            });
         </script>
 
 

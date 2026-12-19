@@ -14,6 +14,14 @@
                     <li><a href="javascript:void(0);" class="js-search" data-close="true"><i class="material-icons">search</i></a></li>
                     <!-- #END# Call Search -->
 
+                    <!-- Dark Mode Toggle -->
+                    <li>
+                        <a href="javascript:void(0);" class="ev-theme-toggle" title="Switch Theme" aria-label="Toggle Dark Mode">
+                            <i class="material-icons">brightness_2</i>
+                        </a>
+                    </li>
+                    <!-- #END# Dark Mode Toggle -->
+
                     <!-- Notifications -->
                     <li class="dropdown">
                         <a href="javascript:void(0);" class="dropdown-toggle" data-toggle="dropdown" role="button">
