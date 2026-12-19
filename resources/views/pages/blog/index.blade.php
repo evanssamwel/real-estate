@@ -1,88 +1,67 @@
 @extends('frontend.layouts.app')
 
-@section('styles')
-
-@endsection
-
 @section('content')
 
-    <section class="section">
+    <section class="ev-section ev-bg-soft">
         <div class="container">
-            <div class="row">
-                <h4 class="section-heading">Blog Posts</h4>
+            <div class="ev-section-header">
+                <span class="ev-eyebrow">Editorial Journal</span>
+                <h2 class="ev-heading">Architecture &amp; Market Stories</h2>
+                <p class="ev-subheading">Perspectives on design, neighborhoods, and real estate investment.</p>
             </div>
+
             <div class="row">
-
                 <div class="col s12 m8">
-
                     @foreach($posts as $post)
-                        <div class="card horizontal">
-                            <div>
-                                <div class="card-content">
-                                    @if(Storage::disk('public')->exists('posts/'.$post->image) && $post->image)
-                                        <div class="card-image blog-content-image">
-                                            <img src="{{Storage::url('posts/'.$post->image)}}" alt="{{$post->title}}">
-                                        </div>
-                                    @endif
-                                    <span class="card-title">
-                                        <a href="{{ route('blog.show',$post->slug) }}">{{ $post->title }}</a>
-                                    </span>
-                                    {!! str_limit($post->body,120) !!}
+                        @php
+                            $postImg = (Storage::disk('public')->exists('posts/'.$post->image) && $post->image)
+                                ? Storage::url('posts/'.$post->image)
+                                : asset('frontend/images/real_estate.jpg');
+                        @endphp
+                        <article class="card ev-blog-list-card">
+                            <div class="ev-blog-list-media">
+                                <a href="{{ route('blog.show', $post->slug) }}">
+                                    <img src="{{ $postImg }}" alt="{{ $post->title }}">
+                                </a>
+                            </div>
+                            <div class="card-content ev-blog-body">
+                                <div class="ev-blog-meta">
+                                    <a href="{{ route('blog.author', $post->user->username) }}"><i class="material-icons">person</i> {{ $post->user->name }}</a>
+                                    <span><i class="material-icons">schedule</i> {{ $post->created_at->diffForHumans() }}</span>
+                                    <span><i class="material-icons">visibility</i> {{ $post->view_count }}</span>
+                                    <a href="{{ route('blog.show', $post->slug) . '#comments' }}"><i class="material-icons">comment</i> {{ $post->comments_count }}</a>
                                 </div>
-                                <div class="card-action blog-action clearfix">
-                                    <a href="{{ route('blog.author',$post->user->username) }}" class="btn-flat">
-                                        <i class="material-icons">person</i>
-                                        <span>{{$post->user->name}}</span>
-                                    </a>
-                                    <a href="#" class="btn-flat disabled">
-                                        <i class="material-icons">watch_later</i>
-                                        <span>{{$post->created_at->diffForHumans()}}</span>
-                                    </a>
-                                    @foreach($post->categories as $key => $category)
-                                        <a href="{{ route('blog.categories',$category->slug) }}" class="btn-flat">
-                                            <i class="material-icons">folder</i>
-                                            <span>{{$category->name}}</span>
-                                        </a>
-                                    @endforeach
-                                    @foreach($post->tags as $key => $tag)
-                                        <a href="{{ route('blog.tags',$tag->slug) }}" class="btn-flat">
-                                            <i class="material-icons">label</i>
-                                            <span>{{$tag->name}}</span>
-                                        </a>
-                                    @endforeach
-                                    
-                                    <a href="{{ route('blog.show',$post->slug) . '#comments' }}" class="btn-flat">
-                                        <i class="material-icons">comment</i>
-                                        <span>{{$post->comments_count}}</span>
-                                    </a>
-                                    <a href="#" class="btn-flat disabled">
-                                        <i class="material-icons">visibility</i>
-                                        <span>{{$post->view_count}}</span>
+                                <h3 class="ev-blog-title">
+                                    <a href="{{ route('blog.show', $post->slug) }}">{{ $post->title }}</a>
+                                </h3>
+                                <p class="ev-blog-excerpt">{{ str_limit(strip_tags($post->body), 180) }}</p>
+                                <div class="ev-blog-footer-row">
+                                    <div class="ev-blog-tags">
+                                        @foreach($post->categories as $category)
+                                            <a href="{{ route('blog.categories', $category->slug) }}" class="ev-tag-pill">{{ $category->name }}</a>
+                                        @endforeach
+                                        @foreach($post->tags as $tag)
+                                            <a href="{{ route('blog.tags', $tag->slug) }}" class="ev-tag-pill ev-tag-subtle">#{{ $tag->name }}</a>
+                                        @endforeach
+                                    </div>
+                                    <a href="{{ route('blog.show', $post->slug) }}" class="ev-read-more">
+                                        Read More <i class="material-icons">arrow_forward</i>
                                     </a>
                                 </div>
                             </div>
-                        </div>
+                        </article>
                     @endforeach
 
-
-                    <div class="m-t-30 m-b-60 center">
+                    <div class="m-t-30 m-b-30 center">
                         {{ $posts->appends(['month' => Request::get('month'), 'year' => Request::get('year')])->links() }}
                     </div>
-        
                 </div>
 
                 <div class="col s12 m4">
-
                     @include('pages.blog.sidebar')
-
                 </div>
-
             </div>
         </div>
     </section>
-
-@endsection
-
-@section('scripts')
 
 @endsection

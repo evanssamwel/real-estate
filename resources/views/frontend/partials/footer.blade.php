@@ -1,76 +1,85 @@
-<footer class="page-footer indigo darken-2">
+<footer class="page-footer ev-footer">
     <div class="container">
         <div class="row">
             <div class="col m4 s12">
-                <h5 class="white-text uppercase">About Us</h5>
+                <div class="ev-footer-brand">
+                    <span class="ev-brand-icon"><i class="material-icons">apartment</i></span>
+                    <span class="ev-brand-text">
+                        @if(isset($navbarsettings[0]) && $navbarsettings[0]['name'])
+                            {{ $navbarsettings[0]['name'] }}
+                        @else
+                            EstateVista
+                        @endif
+                    </span>
+                </div>
                 @if(isset($footersettings[0]) && $footersettings[0]['aboutus'])
-                    <p class="grey-text text-lighten-4">{{ $footersettings[0]['aboutus'] }}</p>
+                    <p class="ev-footer-bio">{{ $footersettings[0]['aboutus'] }}</p>
                 @else
-                    <p class="grey-text text-lighten-4">Real estate company description goes here.</p>
+                    <p class="ev-footer-bio">Curated architectural residences, waterfront villas, and modern city apartments backed by trusted local advisors.</p>
                 @endif
             </div>
-            <div class="col m6 s12">
-                <h5 class="white-text uppercase">Recent Properties</h5>
-                <ul class="collection border0">
 
+            <div class="col m5 s12">
+                <h5 class="ev-footer-heading">Recent Listings</h5>
+                <ul class="ev-footer-listings">
                     @foreach($footerproperties as $property)
-                    <li class="collection-item transparent clearfix p-0 border0">
-                        <span class="card-image-bg m-r-10" style="background-image:url({{Storage::url('property/'.$property->image)}});width:60px;height:45px;float:left;"></span>
-                        <div class="float-left">
-                            <h5 class="font-18 m-b-0 m-t-5">
-                                <a href="{{ route('property.show',$property->slug) }}" class="white-text">{{ str_limit($property->title,40) }}</a>
-                            </h5>
-                            <p class="m-t-0 m-b-5 grey-text text-lighten-1">Bedroom: {{ $property->bedroom }} Bathroom: {{ $property->bathroom }} </p>
-                        </div>
-                    </li>
+                        @php
+                            $thumbUrl = (Storage::disk('public')->exists('property/'.$property->image) && $property->image)
+                                ? Storage::url('property/'.$property->image)
+                                : asset('frontend/images/real_estate.jpg');
+                        @endphp
+                        <li>
+                            <a href="{{ route('property.show',$property->slug) }}" class="ev-footer-prop">
+                                <img src="{{ $thumbUrl }}" alt="{{ $property->title }}" class="ev-footer-thumb">
+                                <div>
+                                    <div class="ev-footer-prop-title">{{ str_limit($property->title, 36) }}</div>
+                                    <div class="ev-footer-prop-meta">
+                                        &dollar;{{ number_format($property->price) }}{{ $property->purpose == 'rent' ? '/mo' : '' }}
+                                        &middot; {{ $property->bedroom }} Bed &middot; {{ $property->bathroom }} Bath
+                                    </div>
+                                </div>
+                            </a>
+                        </li>
                     @endforeach
-
                 </ul>
             </div>
-            <div class="col m2 s12">
-                <h5 class="white-text uppercase">Menu</h5>
-                <ul>
-                    <li class="uppercase {{ Request::is('property*') ? 'underline' : '' }}">
-                        <a href="{{ route('property') }}" class="grey-text text-lighten-3">Properties</a>
-                    </li>
 
-                    <li class="uppercase {{ Request::is('agents*') ? 'underline' : '' }}">
-                        <a href="{{ route('agents') }}" class="grey-text text-lighten-3">Agents</a>
-                    </li>
-
-                    <li class="uppercase {{ Request::is('gallery*') ? 'underline' : '' }}">
-                        <a href="{{ route('gallery') }}" class="grey-text text-lighten-3">Gallery</a>
-                    </li>
-
-                    <li class="uppercase {{ Request::is('blog*') ? 'underline' : '' }}">
-                        <a href="{{ route('blog') }}" class="grey-text text-lighten-3">Blog</a>
-                    </li>
-
-                    <li class="uppercase {{ Request::is('contact') ? 'underline' : '' }}">
-                        <a href="{{ route('contact') }}" class="grey-text text-lighten-3">Contact</a>
-                    </li>
+            <div class="col m3 s12">
+                <h5 class="ev-footer-heading">Explore</h5>
+                <ul class="ev-footer-menu">
+                    <li><a href="{{ route('property') }}">All Properties</a></li>
+                    <li><a href="{{ route('agents') }}">Our Advisors</a></li>
+                    <li><a href="{{ route('gallery') }}">Photo Gallery</a></li>
+                    <li><a href="{{ route('blog') }}">Design Journal</a></li>
+                    <li><a href="{{ route('contact') }}">Contact Concierge</a></li>
                 </ul>
             </div>
         </div>
     </div>
-    <div class="footer-copyright">
+
+    <div class="footer-copyright ev-footer-bottom">
         <div class="container">
-            @if(isset($footersettings[0]) && $footersettings[0]['footer'])
-                {{ $footersettings[0]['footer'] }}
-            @else
-                © 2018 Developer Canvas Studio.
-            @endif
+            <div class="ev-footer-bottom-inner">
+                <span>
+                    @if(isset($footersettings[0]) && $footersettings[0]['footer'])
+                        {{ $footersettings[0]['footer'] }}
+                    @else
+                        &copy; {{ date('Y') }} EstateVista Realty. All rights reserved.
+                    @endif
+                </span>
 
-            @if(isset($footersettings[0]) && $footersettings[0]['facebook'])
-                <a class="grey-text text-lighten-4 right" href="{{ $footersettings[0]['facebook'] }}" target="_blank">FACEBOOK</a>
-            @endif
-            @if(isset($footersettings[0]) && $footersettings[0]['twitter'])
-                <a class="grey-text text-lighten-4 right m-r-10" href="{{ $footersettings[0]['twitter'] }}" target="_blank">TWITTER</a>
-            @endif
-            @if(isset($footersettings[0]) && $footersettings[0]['linkedin'])
-                <a class="grey-text text-lighten-4 right m-r-10" href="{{ $footersettings[0]['linkedin'] }}" target="_blank">LINKEDIN</a>
-            @endif
-
+                <div class="ev-footer-socials">
+                    @if(isset($footersettings[0]) && $footersettings[0]['facebook'])
+                        <a href="{{ $footersettings[0]['facebook'] }}" target="_blank" rel="noopener">Facebook</a>
+                    @endif
+                    @if(isset($footersettings[0]) && $footersettings[0]['twitter'])
+                        <a href="{{ $footersettings[0]['twitter'] }}" target="_blank" rel="noopener">Twitter</a>
+                    @endif
+                    @if(isset($footersettings[0]) && $footersettings[0]['linkedin'])
+                        <a href="{{ $footersettings[0]['linkedin'] }}" target="_blank" rel="noopener">LinkedIn</a>
+                    @endif
+                </div>
+            </div>
         </div>
     </div>
 </footer>

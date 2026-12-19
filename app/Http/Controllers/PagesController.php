@@ -34,7 +34,7 @@ class PagesController extends Controller
         $property = Property::with('features','gallery','user','comments')
                             ->withCount('comments')
                             ->where('slug', $slug)
-                            ->first();
+                            ->firstOrFail();
 
         $rating = Rating::where('property_id',$property->id)->where('type','property')->avg('rating');                   
 
@@ -92,7 +92,7 @@ class PagesController extends Controller
 
     public function blogshow($slug)
     {
-        $post = Post::with('comments')->withCount('comments')->where('slug', $slug)->first(); 
+        $post = Post::with('comments')->withCount('comments')->where('slug', $slug)->firstOrFail(); 
 
         $blogkey = 'blog-' . $post->id;
         if(!Session::has($blogkey)){

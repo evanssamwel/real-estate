@@ -1,164 +1,159 @@
 @extends('frontend.layouts.app')
 
-@section('styles')
-
-@endsection
-
 @section('content')
 
-    <section>
+    <section class="ev-section ev-bg-soft">
         <div class="container">
             <div class="row">
-
-                <div class="col s12 m4 card">
-
-                    <h2 class="sidebar-title">search property</h2>
-
-                    <form class="sidebar-search" action="{{ route('search')}}" method="GET">
-
-                        <div class="searchbar">
-                            <div class="input-field col s12">
-                                <input type="text" name="city" id="autocomplete-input-sidebar" class="autocomplete custominputbox" autocomplete="off">
-                                <label for="autocomplete-input-sidebar">Enter City or State</label>
-                            </div>
-    
-                            <div class="input-field col s12">
-                                <select name="type" class="browser-default">
-                                    <option value="" disabled selected>Choose Type</option>
-                                    <option value="apartment">Apartment</option>
-                                    <option value="house">House</option>
-                                </select>
-                            </div>
-    
-                            <div class="input-field col s12">
-                                <select name="purpose" class="browser-default">
-                                    <option value="" disabled selected>Choose Purpose</option>
-                                    <option value="rent">Rent</option>
-                                    <option value="sale">Sale</option>
-                                </select>
-                            </div>
-    
-                            <div class="input-field col s12">
-                                <select name="bedroom" class="browser-default">
-                                    <option value="" disabled selected>Choose Bedroom</option>
-                                    @foreach($bedroomdistinct as $bedroom)
-                                        <option value="{{$bedroom->bedroom}}">{{$bedroom->bedroom}}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-                            <div class="input-field col s12">
-                                <select name="bathroom" class="browser-default">
-                                    <option value="" disabled selected>Choose Bathroom</option>
-                                    @foreach($bathroomdistinct as $bathroom)
-                                        <option value="{{$bathroom->bathroom}}">{{$bathroom->bathroom}}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-    
-                            <div class="input-field col s12">
-                                <input type="number" name="minprice" id="minprice" class="custominputbox">
-                                <label for="minprice">Min Price</label>
-                            </div>
-    
-                            <div class="input-field col s12">
-                                <input type="number" name="maxprice" id="maxprice" class="custominputbox">
-                                <label for="maxprice">Max Price</label>
-                            </div>
-    
-                            <div class="input-field col s12">
-                                <input type="number" name="minarea" id="minarea" class="custominputbox">
-                                <label for="minarea">Floor Min Area</label>
-                            </div>
-    
-                            <div class="input-field col s12">
-                                <input type="number" name="maxarea" id="maxarea" class="custominputbox">
-                                <label for="maxarea">Floor Max Area</label>
-                            </div>
-                            
-                            <div class="input-field col s12">
-                                <div class="switch">
-                                    <label>
-                                        <input type="checkbox" name="featured">
-                                        <span class="lever"></span>
-                                        Featured
-                                    </label>
-                                </div>
-                            </div>
-                            <div class="input-field col s12">
-                                <button class="btn btnsearch indigo" type="submit">
-                                    <i class="material-icons left">search</i>
-                                    <span>SEARCH</span>
-                                </button>
-                            </div>
+                <div class="col s12 m4">
+                    <div class="ev-detail-card">
+                        <div class="ev-detail-card-head">
+                            <h5>Refine Search</h5>
                         </div>
-    
-                    </form>
+                        <div class="ev-detail-card-body">
+                            <form class="ev-sidebar-form" action="{{ route('search') }}" method="GET">
+                                <div class="m-b-10">
+                                    <label class="ev-form-label">City</label>
+                                    <input type="text" name="city" id="autocomplete-input-sidebar" class="autocomplete ev-input ev-input-noicon" placeholder="e.g. Miami, New York" value="{{ request('city') }}" autocomplete="off">
+                                </div>
 
+                                <div class="m-b-10">
+                                    <label class="ev-form-label">Property Type</label>
+                                    <select name="type" class="browser-default ev-select">
+                                        <option value="">Any Type</option>
+                                        <option value="house" {{ request('type') == 'house' ? 'selected' : '' }}>House / Villa</option>
+                                        <option value="apartment" {{ request('type') == 'apartment' ? 'selected' : '' }}>Apartment</option>
+                                    </select>
+                                </div>
+
+                                <div class="m-b-10">
+                                    <label class="ev-form-label">Purpose</label>
+                                    <select name="purpose" class="browser-default ev-select">
+                                        <option value="">Buy or Rent</option>
+                                        <option value="sale" {{ request('purpose') == 'sale' ? 'selected' : '' }}>For Sale</option>
+                                        <option value="rent" {{ request('purpose') == 'rent' ? 'selected' : '' }}>For Rent</option>
+                                    </select>
+                                </div>
+
+                                <div class="row m-b-0">
+                                    <div class="col s6 p-l-0">
+                                        <label class="ev-form-label">Bedrooms</label>
+                                        <select name="bedroom" class="browser-default ev-select">
+                                            <option value="">Any</option>
+                                            @foreach($bedroomdistinct as $bedroom)
+                                                <option value="{{ $bedroom->bedroom }}" {{ request('bedroom') == $bedroom->bedroom ? 'selected' : '' }}>{{ $bedroom->bedroom }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col s6 p-r-0">
+                                        <label class="ev-form-label">Bathrooms</label>
+                                        <select name="bathroom" class="browser-default ev-select">
+                                            <option value="">Any</option>
+                                            @foreach($bathroomdistinct as $bathroom)
+                                                <option value="{{ $bathroom->bathroom }}" {{ request('bathroom') == $bathroom->bathroom ? 'selected' : '' }}>{{ $bathroom->bathroom }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row m-b-0 m-t-10">
+                                    <div class="col s6 p-l-0">
+                                        <label class="ev-form-label">Min Price</label>
+                                        <input type="number" name="minprice" class="ev-input ev-input-noicon" placeholder="$0" value="{{ request('minprice') }}">
+                                    </div>
+                                    <div class="col s6 p-r-0">
+                                        <label class="ev-form-label">Max Price</label>
+                                        <input type="number" name="maxprice" class="ev-input ev-input-noicon" placeholder="Any" value="{{ request('maxprice') }}">
+                                    </div>
+                                </div>
+
+                                <div class="row m-b-0 m-t-10">
+                                    <div class="col s6 p-l-0">
+                                        <label class="ev-form-label">Min Sq Ft</label>
+                                        <input type="number" name="minarea" class="ev-input ev-input-noicon" placeholder="0" value="{{ request('minarea') }}">
+                                    </div>
+                                    <div class="col s6 p-r-0">
+                                        <label class="ev-form-label">Max Sq Ft</label>
+                                        <input type="number" name="maxarea" class="ev-input ev-input-noicon" placeholder="Any" value="{{ request('maxarea') }}">
+                                    </div>
+                                </div>
+
+                                <div class="m-t-15 m-b-15">
+                                    <div class="switch">
+                                        <label>
+                                            <input type="checkbox" name="featured" {{ request('featured') ? 'checked' : '' }}>
+                                            <span class="lever"></span>
+                                            Featured Only
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <button class="btn ev-btn-navy waves-effect waves-light w100" type="submit">
+                                    <i class="material-icons left">search</i>
+                                    Apply Filters
+                                </button>
+                            </form>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="col s12 m8">
+                    <div class="ev-search-results-bar">
+                        <h4>Search Results</h4>
+                        <span>{{ $properties->total() }} {{ $properties->total() == 1 ? 'residence' : 'residences' }} found</span>
+                    </div>
 
-                    @foreach($properties as $property)
-                        <div class="card horizontal">
-                            <div>
-                                <div class="card-content property-content">
-                                    @if(Storage::disk('public')->exists('property/'.$property->image) && $property->image)
-                                        <div class="card-image blog-content-image">
-                                            <img src="{{Storage::url('property/'.$property->image)}}" alt="{{$property->title}}">
+                    <div class="row ev-grid-row">
+                        @forelse($properties as $property)
+                            @php
+                                $propImg = (Storage::disk('public')->exists('property/'.$property->image) && $property->image)
+                                    ? Storage::url('property/'.$property->image)
+                                    : asset('frontend/images/real_estate.jpg');
+                            @endphp
+                            <div class="col s12 m6 ev-grid-col">
+                                <article class="card ev-prop-card">
+                                    <div class="card-image ev-prop-media">
+                                        <a href="{{ route('property.show', $property->slug) }}">
+                                            <img src="{{ $propImg }}" alt="{{ $property->title }}" loading="lazy">
+                                        </a>
+                                        <span class="ev-badge ev-badge-{{ $property->purpose }}">For {{ ucfirst($property->purpose) }}</span>
+                                        <div class="ev-price-tag">
+                                            &dollar;{{ number_format($property->price) }}@if($property->purpose == 'rent')<small>/mo</small>@endif
                                         </div>
-                                    @endif
-                                    <span class="card-title search-title" title="{{$property->title}}">
-                                        <a href="{{ route('property.show',$property->slug) }}">{{ $property->title }}</a>
-                                    </span>
-                                    
-                                    <div class="address">
-                                        <i class="small material-icons left">location_city</i>
-                                        <span>{{ ucfirst($property->city) }}</span>
-                                    </div>
-                                    <div class="address">
-                                        <i class="small material-icons left">place</i>
-                                        <span>{{ ucfirst($property->address) }}</span>
                                     </div>
 
-                                    <h5>
-                                        &dollar;{{ $property->price }}
-                                        <small class="right">{{ $property->type }} for {{ $property->purpose }}</small>
-                                    </h5>
+                                    <div class="card-content ev-prop-body">
+                                        <span class="ev-prop-type">{{ ucfirst($property->type) }} &middot; {{ ucfirst($property->city) }}</span>
+                                        <h3 class="ev-prop-title">
+                                            <a href="{{ route('property.show', $property->slug) }}">{{ str_limit($property->title, 40) }}</a>
+                                        </h3>
+                                        <div class="ev-prop-location">
+                                            <i class="material-icons">place</i>
+                                            <span>{{ $property->address }}</span>
+                                        </div>
+                                    </div>
 
-                                </div>
-                                <div class="card-action property-action clearfix">
-                                    <span class="btn-flat">
-                                        <i class="material-icons">check_box</i>
-                                        Bedroom: <strong>{{ $property->bedroom}}</strong> 
-                                    </span>
-                                    <span class="btn-flat">
-                                        <i class="material-icons">check_box</i>
-                                        Bathroom: <strong>{{ $property->bathroom}}</strong> 
-                                    </span>
-                                    <span class="btn-flat">
-                                        <i class="material-icons">check_box</i>
-                                        Area: <strong>{{ $property->area}}</strong> Sq Ft
-                                    </span>
-                                    <span class="btn-flat">
-                                        <i class="material-icons">comment</i>
-                                        {{ $property->comments_count}}
-                                    </span>
-
-                                    @if($property->featured == 1)
-                                        <span class="right featured-stars">
-                                            <i class="material-icons">stars</i>
-                                        </span>
-                                    @endif                                    
-
+                                    <div class="card-action ev-prop-specs">
+                                        <span><i class="material-icons">hotel</i> <strong>{{ $property->bedroom }}</strong> Beds</span>
+                                        <span><i class="material-icons">hot_tub</i> <strong>{{ $property->bathroom }}</strong> Baths</span>
+                                        <span><i class="material-icons">straighten</i> <strong>{{ number_format($property->area) }}</strong> sqft</span>
+                                    </div>
+                                </article>
+                            </div>
+                        @empty
+                            <div class="col s12">
+                                <div class="ev-detail-card center p-30">
+                                    <i class="material-icons large grey-text">search_off</i>
+                                    <h5>No matching residences found</h5>
+                                    <p class="grey-text">Try adjusting your price range, bedroom count, or clearing the city filter.</p>
+                                    <a href="{{ route('property') }}" class="btn ev-btn-gold m-t-15">View All Properties</a>
                                 </div>
                             </div>
-                        </div>
-                    @endforeach
+                        @endforelse
+                    </div>
 
-
-                    <div class="m-t-30 m-b-60 center">
-                        {{ 
+                    <div class="m-t-25 m-b-30 center">
+                        {{
                             $properties->appends([
                                 'city'      => Request::get('city'),
                                 'type'      => Request::get('type'),
@@ -170,18 +165,12 @@
                                 'minarea'   => Request::get('minarea'),
                                 'maxarea'   => Request::get('maxarea'),
                                 'featured'  => Request::get('featured')
-                            ])->links() 
+                            ])->links()
                         }}
                     </div>
-        
                 </div>
-
             </div>
         </div>
     </section>
-
-@endsection
-
-@section('scripts')
 
 @endsection

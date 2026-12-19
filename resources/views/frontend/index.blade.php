@@ -2,19 +2,104 @@
 
 @section('content')
 
-    <!-- SERVICE SECTION -->
-
-    <section class="section grey lighten-4 center">
+    <!-- FEATURED PROPERTIES SECTION -->
+    <section class="ev-section ev-bg-white">
         <div class="container">
-            <div class="row">
-                <h4 class="section-heading">Services</h4>
+            <div class="ev-section-header">
+                <span class="ev-eyebrow">Handpicked Portfolio</span>
+                <h2 class="ev-heading">Featured Residences</h2>
+                <p class="ev-subheading">Explore architectural homes and luxury apartments curated for light, craft, and location.</p>
             </div>
-            <div class="row">
+
+            <div class="row ev-grid-row">
+                @foreach($properties as $property)
+                    @php
+                        $propImg = (Storage::disk('public')->exists('property/'.$property->image) && $property->image)
+                            ? Storage::url('property/'.$property->image)
+                            : asset('frontend/images/real_estate.jpg');
+                    @endphp
+                    <div class="col s12 m6 l4 ev-grid-col">
+                        <article class="card ev-prop-card">
+                            <div class="card-image ev-prop-media">
+                                <a href="{{ route('property.show', $property->slug) }}">
+                                    <img src="{{ $propImg }}" alt="{{ $property->title }}" loading="lazy">
+                                </a>
+                                <span class="ev-badge ev-badge-{{ $property->purpose }}">
+                                    For {{ ucfirst($property->purpose) }}
+                                </span>
+                                @if($property->featured == 1)
+                                    <span class="ev-badge-featured" title="Featured Residence">
+                                        <i class="material-icons">star</i> Featured
+                                    </span>
+                                @endif
+                                <div class="ev-price-tag">
+                                    &dollar;{{ number_format($property->price) }}@if($property->purpose == 'rent')<small>/mo</small>@endif
+                                </div>
+                            </div>
+
+                            <div class="card-content ev-prop-body">
+                                <div class="ev-prop-meta-top">
+                                    <span class="ev-prop-type">{{ ucfirst($property->type) }} &middot; {{ ucfirst($property->city) }}</span>
+                                    <div class="ev-rating-wrap" id="propertyrating-{{ $property->id }}"></div>
+                                </div>
+
+                                <h3 class="ev-prop-title">
+                                    <a href="{{ route('property.show', $property->slug) }}" title="{{ $property->title }}">
+                                        {{ str_limit($property->title, 42) }}
+                                    </a>
+                                </h3>
+
+                                <div class="ev-prop-location">
+                                    <i class="material-icons">place</i>
+                                    <span>{{ $property->address }}</span>
+                                </div>
+                            </div>
+
+                            <div class="card-action ev-prop-specs">
+                                <span title="Bedrooms">
+                                    <i class="material-icons">hotel</i>
+                                    <strong>{{ $property->bedroom }}</strong> Beds
+                                </span>
+                                <span title="Bathrooms">
+                                    <i class="material-icons">hot_tub</i>
+                                    <strong>{{ $property->bathroom }}</strong> Baths
+                                </span>
+                                <span title="Floor Area">
+                                    <i class="material-icons">straighten</i>
+                                    <strong>{{ number_format($property->area) }}</strong> sqft
+                                </span>
+                            </div>
+                        </article>
+                    </div>
+                @endforeach
+            </div>
+
+            <div class="center m-t-30">
+                <a href="{{ route('property') }}" class="btn-large ev-btn-navy waves-effect waves-light">
+                    View All Properties
+                    <i class="material-icons right">arrow_forward</i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- SERVICE SECTION -->
+    <section class="ev-section ev-bg-soft">
+        <div class="container">
+            <div class="ev-section-header">
+                <span class="ev-eyebrow">Full-Service Brokerage</span>
+                <h2 class="ev-heading">How We Help You Move</h2>
+                <p class="ev-subheading">Thoughtful guidance from private search through closing day.</p>
+            </div>
+
+            <div class="row ev-grid-row">
                 @foreach($services as $service)
-                    <div class="col s12 m4">
-                        <div class="card-panel">
-                            <i class="material-icons large indigo-text">{{ $service->icon }}</i>
-                            <h5>{{ $service->title }}</h5>
+                    <div class="col s12 m4 ev-grid-col">
+                        <div class="ev-service-card">
+                            <div class="ev-service-icon">
+                                <i class="material-icons">{{ $service->icon }}</i>
+                            </div>
+                            <h3>{{ $service->title }}</h3>
                             <p>{{ $service->description }}</p>
                         </div>
                     </div>
@@ -23,161 +108,89 @@
         </div>
     </section>
 
-
-    <!-- FEATURED SECTION -->
-
-    <section class="section">
-        <div class="container">
-            <div class="row">
-                <h4 class="section-heading">Featured Properties</h4>
-            </div>
-            <div class="row">
-
-                @foreach($properties as $property)
-                    <div class="col s12 m4">
-                        <div class="card">
-                            <div class="card-image">
-                                @if(Storage::disk('public')->exists('property/'.$property->image) && $property->image)
-                                    <span class="card-image-bg" style="background-image:url({{Storage::url('property/'.$property->image)}});"></span>
-                                @else
-                                    <span class="card-image-bg"><span>
-                                @endif
-                                @if($property->featured == 1)
-                                    <a class="btn-floating halfway-fab waves-effect waves-light indigo" title="Featured"><i class="small material-icons">star</i></a>
-                                @endif
-                            </div>
-                            <div class="card-content property-content">
-                                <a href="{{ route('property.show',$property->slug) }}">
-                                    <span class="card-title tooltipped" data-position="bottom" data-tooltip="{{ $property->title }}">{{ str_limit( $property->title, 18 ) }}</span>
-                                </a>
-
-                                <div class="address">
-                                    <i class="small material-icons left">location_city</i>
-                                    <span>{{ ucfirst($property->city) }}</span>
-                                </div>
-                                <div class="address">
-                                    <i class="small material-icons left">place</i>
-                                    <span>{{ ucfirst($property->address) }}</span>
-                                </div>
-                                <div class="address">
-                                    <i class="small material-icons left">check_box</i>
-                                    <span>{{ ucfirst($property->type) }} for {{ $property->purpose }}</span>
-                                </div>
-
-                                <h5>
-                                    &dollar;{{ $property->price }}
-                                    <div class="right" id="propertyrating-{{$property->id}}"></div>
-                                </h5>
-                            </div>
-                            <div class="card-action property-action">
-                                <span class="btn-flat">
-                                    <i class="material-icons">check_box</i>
-                                    Bedroom: <strong>{{ $property->bedroom}}</strong> 
-                                </span>
-                                <span class="btn-flat">
-                                    <i class="material-icons">check_box</i>
-                                    Bathroom: <strong>{{ $property->bathroom}}</strong> 
-                                </span>
-                                <span class="btn-flat">
-                                    <i class="material-icons">check_box</i>
-                                    Area: <strong>{{ $property->area}}</strong> Square Feet
-                                </span>
-                                <span class="btn-flat">
-                                    <i class="material-icons">comment</i> 
-                                    <strong>{{ $property->comments_count}}</strong>
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                @endforeach
-
-            </div>
-        </div>
-    </section>
-
-
     <!-- TESTIMONIALS SECTION -->
-
-    <section class="section grey lighten-3 center">
+    <section class="ev-section ev-bg-navy">
         <div class="container">
+            <div class="ev-section-header ev-header-light">
+                <span class="ev-eyebrow">Client Stories</span>
+                <h2 class="ev-heading">Trusted by Homeowners</h2>
+                <p class="ev-subheading">What buyers, sellers, and relocating families say about working with our advisors.</p>
+            </div>
 
-            <h4 class="section-heading">Testimonials</h4>
-
-            <div class="carousel testimonials">
-
+            <div class="row ev-grid-row">
                 @foreach($testimonials as $testimonial)
-                    <div class="carousel-item testimonial-item" href="#{{$testimonial->id}}!">
-                        <div class="card testimonial-card">
-                            <span style="height:20px;display:block;"></span>
-                            <div class="card-image testimonial-image">
-                                <img src="{{Storage::url('testimonial/'.$testimonial->image)}}">
+                    @php
+                        $testImg = (Storage::disk('public')->exists('testimonial/'.$testimonial->image) && $testimonial->image)
+                            ? Storage::url('testimonial/'.$testimonial->image)
+                            : asset('frontend/images/default.png');
+                    @endphp
+                    <div class="col s12 m4 ev-grid-col">
+                        <div class="ev-testimonial-card">
+                            <div class="ev-stars" aria-label="5 out of 5 stars">
+                                <i class="material-icons">star</i>
+                                <i class="material-icons">star</i>
+                                <i class="material-icons">star</i>
+                                <i class="material-icons">star</i>
+                                <i class="material-icons">star</i>
                             </div>
-                            <div class="card-content">
-                                <span class="card-title">{{$testimonial->name}}</span>
-                                <p>
-                                    {{$testimonial->testimonial}}
-                                </p>
+                            <p class="ev-quote">&ldquo;{{ $testimonial->testimonial }}&rdquo;</p>
+                            <div class="ev-testimonial-author">
+                                <img src="{{ $testImg }}" alt="{{ $testimonial->name }}">
+                                <div>
+                                    <strong>{{ $testimonial->name }}</strong>
+                                    <span>Verified Client</span>
+                                </div>
                             </div>
                         </div>
                     </div>
                 @endforeach
-
             </div>
-
         </div>
-
     </section>
-
 
     <!-- BLOG SECTION -->
-
-    <section class="section center">
-        <div class="row">
-            <h4 class="section-heading">Recent Blog</h4>
-        </div>
+    <section class="ev-section ev-bg-white">
         <div class="container">
-            <div class="row">
+            <div class="ev-section-header">
+                <span class="ev-eyebrow">Editorial Journal</span>
+                <h2 class="ev-heading">Architecture &amp; Market Insights</h2>
+                <p class="ev-subheading">Design inspiration, interior craft, and guidance for buyers and homeowners.</p>
+            </div>
 
+            <div class="row ev-grid-row">
                 @foreach($posts as $post)
-                <div class="col s12 m4">
-                    <div class="card">
-                        <div class="card-image">
-                            @if(Storage::disk('public')->exists('posts/'.$post->image) && $post->image)
-                                <span class="card-image-bg" style="background-image:url({{Storage::url('posts/'.$post->image)}});"></span>
-                            @endif
-                        </div>
-                        <div class="card-content">
-                            <span class="card-title tooltipped" data-position="bottom" data-tooltip="{{$post->title}}">
-                                <a href="{{ route('blog.show',$post->slug) }}">{{ str_limit($post->title,18) }}</a>
-                            </span>
-                            {!! str_limit($post->body,120) !!}
-                        </div>
-                        <div class="card-action blog-action">
-                            <a href="{{ route('blog.author',$post->user->username) }}" class="btn-flat">
-                                <i class="material-icons">person</i>
-                                <span>{{$post->user->name}}</span>
-                            </a>
-                            @foreach($post->categories as $key => $category)
-                                <a href="{{ route('blog.categories',$category->slug) }}" class="btn-flat">
-                                    <i class="material-icons">folder</i>
-                                    <span>{{$category->name}}</span>
+                    @php
+                        $postImg = (Storage::disk('public')->exists('posts/'.$post->image) && $post->image)
+                            ? Storage::url('posts/'.$post->image)
+                            : asset('frontend/images/real_estate.jpg');
+                    @endphp
+                    <div class="col s12 m4 ev-grid-col">
+                        <article class="card ev-blog-card">
+                            <div class="card-image ev-blog-media">
+                                <a href="{{ route('blog.show', $post->slug) }}">
+                                    <img src="{{ $postImg }}" alt="{{ $post->title }}" loading="lazy">
                                 </a>
-                            @endforeach
-                            @foreach($post->tags as $key => $tag)
-                                <a href="{{ route('blog.tags',$tag->slug) }}" class="btn-flat">
-                                    <i class="material-icons">label</i>
-                                    <span>{{$tag->name}}</span>
-                                </a>
-                            @endforeach
-                            <a href="#" class="btn-flat disabled">
-                                <i class="material-icons">watch_later</i>
-                                <span>{{$post->created_at->diffForHumans()}}</span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-                @endforeach
+                                @if($post->categories->first())
+                                    <span class="ev-blog-cat">{{ $post->categories->first()->name }}</span>
+                                @endif
+                            </div>
 
+                            <div class="card-content ev-blog-body">
+                                <div class="ev-blog-meta">
+                                    <span><i class="material-icons">person</i> {{ $post->user->name }}</span>
+                                    <span><i class="material-icons">schedule</i> {{ $post->created_at->diffForHumans() }}</span>
+                                </div>
+                                <h3 class="ev-blog-title">
+                                    <a href="{{ route('blog.show', $post->slug) }}">{{ $post->title }}</a>
+                                </h3>
+                                <p class="ev-blog-excerpt">{{ str_limit(strip_tags($post->body), 125) }}</p>
+                                <a href="{{ route('blog.show', $post->slug) }}" class="ev-read-more">
+                                    Read Article <i class="material-icons">arrow_forward</i>
+                                </a>
+                            </div>
+                        </article>
+                    </div>
+                @endforeach
             </div>
         </div>
     </section>
@@ -187,30 +200,24 @@
 @section('scripts')
 <script>
     $(function(){
-        var js_properties = <?php echo json_encode($properties);?>;
-        js_properties.forEach(element => {
+        var js_properties = <?php echo json_encode($properties); ?>;
+        js_properties.forEach(function(element) {
             if(element.rating){
                 var elmt = element.rating;
                 var sum = 0;
-                for( var i = 0; i < elmt.length; i++ ){
-                    sum += parseFloat( elmt[i].rating ); 
+                for(var i = 0; i < elmt.length; i++){
+                    sum += parseFloat(elmt[i].rating);
                 }
-                var avg = sum/elmt.length;
-                if(isNaN(avg) == false){
-                    $("#propertyrating-"+element.id).rateYo({
-                        rating: avg,
-                        starWidth: "20px",
-                        readOnly: true
-                    });
-                }else{
-                    $("#propertyrating-"+element.id).rateYo({
-                        rating: 0,
-                        starWidth: "20px",
-                        readOnly: true
-                    });
-                }
+                var avg = elmt.length ? (sum / elmt.length) : 0;
+                $("#propertyrating-" + element.id).rateYo({
+                    rating: isNaN(avg) ? 0 : avg,
+                    starWidth: "15px",
+                    ratedFill: "#C89B54",
+                    normalFill: "#E2E8F0",
+                    readOnly: true
+                });
             }
         });
-    })
+    });
 </script>
 @endsection

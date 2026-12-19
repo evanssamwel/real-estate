@@ -39,7 +39,7 @@ class FrontpageController extends Controller
 
         $properties = Property::latest()->withCount('comments')
                                 ->when($city, function ($query, $city) {
-                                    return $query->where('city', '=', $city);
+                                    return $query->whereRaw('LOWER(city) LIKE ?', ['%' . $city . '%']);
                                 })
                                 ->when($type, function ($query, $type) {
                                     return $query->where('type', '=', $type);

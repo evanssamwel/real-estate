@@ -1,100 +1,84 @@
 @extends('frontend.layouts.app')
 
-@section('styles')
-
-@endsection
-
 @section('content')
 
-    <section class="section">
+    <section class="ev-section ev-bg-soft">
         <div class="container">
-            
-            <div class="row">
-                <h4 class="section-heading">Properties</h4>
+
+            <div class="ev-section-header">
+                <span class="ev-eyebrow">Curated Listings</span>
+                <h2 class="ev-heading">Explore Properties</h2>
+                <p class="ev-subheading">Filter by city or browse our full collection of homes and apartments.</p>
             </div>
 
-            <div class="row">
-                <div class="city-categories">
-                    @foreach($cities as $city)
-                        <div class="col s12 m3">
-                            <a href="{{ route('property.city',$city->city_slug) }}">
-                                <div class="city-category">
-                                    <span>{{ $city->city }}</span>
-                                </div>
-                            </a>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-
-            <div class="row">
-
-                @foreach($properties as $property)
-                    <div class="col s12 m4">
-                        <div class="card">
-                            <div class="card-image">
-                                @if(Storage::disk('public')->exists('property/'.$property->image) && $property->image)
-                                    <span class="card-image-bg" style="background-image:url({{Storage::url('property/'.$property->image)}});"></span>
-                                @else
-                                    <span class="card-image-bg"><span>
-                                @endif
-                                @if($property->featured == 1)
-                                    <a class="btn-floating halfway-fab waves-effect waves-light indigo"><i class="small material-icons">star</i></a>
-                                @endif
-                            </div>
-                            <div class="card-content property-content">
-                                <a href="{{ route('property.show',$property->slug) }}">
-                                    <span class="card-title tooltipped" data-position="bottom" data-tooltip="{{ $property->title }}">{{ str_limit( $property->title, 18 ) }}</span>
-                                </a>
-
-                                <div class="address">
-                                    <i class="small material-icons left">place</i>
-                                    <span>{{ ucfirst($property->city) }}</span>
-                                </div>
-                                <div class="address">
-                                    <i class="small material-icons left">language</i>
-                                    <span>{{ ucfirst($property->address) }}</span>
-                                </div>
-
-                                <div class="address">
-                                    <i class="small material-icons left">check_box</i>
-                                    <span>{{ ucfirst($property->type) }}</span>
-                                </div>
-                                <div class="address">
-                                    <i class="small material-icons left">check_box</i>
-                                    <span>For {{ ucfirst($property->purpose) }}</span>
-                                </div>
-
-                                <h5>
-                                    &dollar;{{ $property->price }}
-                                    <div class="right" id="propertyrating-{{$property->id}}"></div>
-                                </h5>                                
-                            </div>
-                            <div class="card-action property-action">
-                                <span class="btn-flat">
-                                    <i class="material-icons">check_box</i>
-                                    Bedroom: <strong>{{ $property->bedroom}}</strong> 
-                                </span>
-                                <span class="btn-flat">
-                                    <i class="material-icons">check_box</i>
-                                    Bathroom: <strong>{{ $property->bathroom}}</strong> 
-                                </span>
-                                <span class="btn-flat">
-                                    <i class="material-icons">check_box</i>
-                                    Area: <strong>{{ $property->area}}</strong> Square Feet
-                                </span>
-                                <span class="btn-flat">
-                                    <i class="material-icons">comment</i> 
-                                    <strong>{{ $property->comments_count}}</strong>
-                                </span>
-                            </div>
-                        </div>
-                    </div>
+            <div class="ev-city-pills">
+                <a href="{{ route('property') }}" class="ev-city-pill {{ Request::is('property') ? 'active' : '' }}">All Cities</a>
+                @foreach($cities as $city)
+                    <a href="{{ route('property.city', $city->city_slug) }}" class="ev-city-pill {{ Request::is('property/city/'.$city->city_slug) ? 'active' : '' }}">
+                        <i class="material-icons">place</i> {{ $city->city }}
+                    </a>
                 @endforeach
-
             </div>
 
-            <div class="m-t-30 m-b-60 center">
+            <div class="row ev-grid-row">
+                @forelse($properties as $property)
+                    @php
+                        $propImg = (Storage::disk('public')->exists('property/'.$property->image) && $property->image)
+                            ? Storage::url('property/'.$property->image)
+                            : asset('frontend/images/real_estate.jpg');
+                    @endphp
+                    <div class="col s12 m6 l4 ev-grid-col">
+                        <article class="card ev-prop-card">
+                            <div class="card-image ev-prop-media">
+                                <a href="{{ route('property.show', $property->slug) }}">
+                                    <img src="{{ $propImg }}" alt="{{ $property->title }}" loading="lazy">
+                                </a>
+                                <span class="ev-badge ev-badge-{{ $property->purpose }}">
+                                    For {{ ucfirst($property->purpose) }}
+                                </span>
+                                @if($property->featured == 1)
+                                    <span class="ev-badge-featured" title="Featured Residence">
+                                        <i class="material-icons">star</i> Featured
+                                    </span>
+                                @endif
+                                <div class="ev-price-tag">
+                                    &dollar;{{ number_format($property->price) }}@if($property->purpose == 'rent')<small>/mo</small>@endif
+                                </div>
+                            </div>
+
+                            <div class="card-content ev-prop-body">
+                                <div class="ev-prop-meta-top">
+                                    <span class="ev-prop-type">{{ ucfirst($property->type) }} &middot; {{ ucfirst($property->city) }}</span>
+                                    <div class="ev-rating-wrap" id="propertyrating-{{ $property->id }}"></div>
+                                </div>
+
+                                <h3 class="ev-prop-title">
+                                    <a href="{{ route('property.show', $property->slug) }}" title="{{ $property->title }}">
+                                        {{ str_limit($property->title, 42) }}
+                                    </a>
+                                </h3>
+
+                                <div class="ev-prop-location">
+                                    <i class="material-icons">place</i>
+                                    <span>{{ $property->address }}</span>
+                                </div>
+                            </div>
+
+                            <div class="card-action ev-prop-specs">
+                                <span><i class="material-icons">hotel</i> <strong>{{ $property->bedroom }}</strong> Beds</span>
+                                <span><i class="material-icons">hot_tub</i> <strong>{{ $property->bathroom }}</strong> Baths</span>
+                                <span><i class="material-icons">straighten</i> <strong>{{ number_format($property->area) }}</strong> sqft</span>
+                            </div>
+                        </article>
+                    </div>
+                @empty
+                    <div class="col s12 center p-30">
+                        <p class="ev-subheading">No properties found in this location yet.</p>
+                    </div>
+                @endforelse
+            </div>
+
+            <div class="m-t-30 m-b-30 center">
                 {{ $properties->links() }}
             </div>
 
@@ -104,34 +88,28 @@
 @endsection
 
 @section('scripts')
-
 <script>
-
     $(function(){
-        var js_properties = <?php echo json_encode($properties);?>;
-        js_properties.data.forEach(element => {
-            if(element.rating){
-                var elmt = element.rating;
-                var sum = 0;
-                for( var i = 0; i < elmt.length; i++ ){
-                    sum += parseFloat( elmt[i].rating ); 
-                }
-                var avg = sum/elmt.length;
-                if(isNaN(avg) == false){
-                    $("#propertyrating-"+element.id).rateYo({
-                        rating: avg,
-                        starWidth: "20px",
-                        readOnly: true
-                    });
-                }else{
-                    $("#propertyrating-"+element.id).rateYo({
-                        rating: 0,
-                        starWidth: "20px",
+        var js_properties = <?php echo json_encode($properties); ?>;
+        if (js_properties && js_properties.data) {
+            js_properties.data.forEach(function(element) {
+                if(element.rating){
+                    var elmt = element.rating;
+                    var sum = 0;
+                    for(var i = 0; i < elmt.length; i++){
+                        sum += parseFloat(elmt[i].rating);
+                    }
+                    var avg = elmt.length ? (sum / elmt.length) : 0;
+                    $("#propertyrating-" + element.id).rateYo({
+                        rating: isNaN(avg) ? 0 : avg,
+                        starWidth: "15px",
+                        ratedFill: "#C89B54",
+                        normalFill: "#E2E8F0",
                         readOnly: true
                     });
                 }
-            }
-        });
-    })
+            });
+        }
+    });
 </script>
 @endsection

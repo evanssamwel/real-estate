@@ -1,42 +1,42 @@
 @extends('frontend.layouts.app')
 
-@section('styles')
-
-@endsection
-
 @section('content')
 
-    <section class="section">
+    <section class="ev-section ev-bg-soft">
         <div class="container">
-            <div class="row">
-                <h4 class="section-heading">Agent List</h4>
+            <div class="ev-section-header">
+                <span class="ev-eyebrow">Dedicated Team</span>
+                <h2 class="ev-heading">Meet Our Property Advisors</h2>
+                <p class="ev-subheading">Experienced local brokers committed to transparent guidance and bespoke service.</p>
             </div>
-            <div class="row">
 
+            <div class="row ev-grid-row">
                 @foreach($agents as $agent)
-                    <div class="col s12 m4">
-                        <div class="card-panel center card-agent">
-                            <span class="card-image-bg" style="background-image:url({{Storage::url('users/'.$agent->image)}});"></span>
-                            <h5 class="m-b-0">
-                                <a href="{{ route('agents.show',$agent->id) }}" class="truncate">{{ $agent->name }}</a>
-                            </h5>
-                            <h6 class="email">{{ $agent->email }}</h6>
-                            <p class="about">{{ str_limit($agent->about,50) }}</p>
+                    @php
+                        $agentImg = (Storage::disk('public')->exists('users/'.$agent->image) && $agent->image)
+                            ? Storage::url('users/'.$agent->image)
+                            : asset('frontend/images/default.png');
+                    @endphp
+                    <div class="col s12 m6 l4 ev-grid-col">
+                        <div class="ev-agent-card">
+                            <div class="ev-agent-avatar">
+                                <img src="{{ $agentImg }}" alt="{{ $agent->name }}">
+                            </div>
+                            <h3><a href="{{ route('agents.show', $agent->id) }}">{{ $agent->name }}</a></h3>
+                            <span class="ev-agent-email">{{ $agent->email }}</span>
+                            <p class="ev-agent-bio">{{ str_limit($agent->about ?: 'Trusted luxury real estate advisor helping clients buy, sell, and lease exceptional homes.', 120) }}</p>
+                            <a href="{{ route('agents.show', $agent->id) }}" class="btn ev-btn-navy waves-effect waves-light">
+                                View Portfolio
+                            </a>
                         </div>
                     </div>
                 @endforeach
-
             </div>
 
-            <div class="m-t-30 m-b-60 center">
+            <div class="m-t-30 m-b-30 center">
                 {{ $agents->links() }}
             </div>
-
         </div>
     </section>
-
-@endsection
-
-@section('scripts')
 
 @endsection
